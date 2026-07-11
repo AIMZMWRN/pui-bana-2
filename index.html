@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ぷいバナ (pui-bana) | chichi-puiユーザー主催投稿企画専用バナーメーカー</title>
+  
+  <meta name="description" content="AIみずまわりん開発の非公式ツール。chichi-pui（ちちぷい）の投稿企画バナーを、画像1枚で長方形・正方形に自動生成。完全無料で誰でも手軽に高品質な告知画像を作成できます。">
+  <meta name="keywords" content="chichi-pui,ちちぷい,投稿企画,バナー作成,AIイラスト,バナーメーカー">
+  <meta name="author" content="AIみずまわりん">
+
+  <meta property="og:title" content="ぷいバナ (pui-bana) | 企画バナーを10秒で作成">
+  <meta property="og:description" content="chichi-puiの投稿企画に必要なバナーを画像1枚で自動生成。AIみずまわりんによる非公式・完全無料の支援ツール。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://aimzmwrn.github.io/pui-bana/">
+  <meta property="og:image" content="https://aimzmwrn.github.io/pui-bana/ogp.png">
+  <meta property="og:site_name" content="ぷいバナ (pui-bana)">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@AI_MZMWRN">
+
+  <link rel="icon" href="https://aimzmwrn.github.io/pui-bana/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="https://aimzmwrn.github.io/pui-bana/apple-touch-icon.png">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React & ReactDOM -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <!-- Babel -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    const addExternalResources = () => {
+      if (!document.getElementById('google-fonts')) {
+        const link = document.createElement('link');
+        link.id = 'google-fonts';
+        link.href = 'https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&family=Roboto:wght@400;500;700;800;900&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,100..400,0,0&display=swap';
+        link.rel = 'stylesheet';
+        document.head.appendChild(link);
+
+        const style = document.createElement('style');
+        style.id = 'custom-ui-font';
+        style.innerHTML = `
+          body, button, input, select, textarea, div, span, p {
+            font-family: 'Roboto', 'LINE Seed JP', sans-serif;
+          }
+          .font-mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+          }
+        `;
+        document.head.appendChild(style);
+      }
+    };
+
+    const PRIMARY_COLOR = '#1a73e8';
+
+    const SOLID_COLORS = [
+      '#EC4899', '#EF4444', '#F97316', '#FBBF24', '#22C55E', 
+      '#06B6D4', PRIMARY_COLOR, '#A855F7', '#18181B', '#FFFFFF',
+    ];
+
+    const NEW_GRADIENTS_2 = [
+      ['#F9A8D4', '#DB2777'], ['#FCA5A5', '#DC2626'], ['#FDBA74', '#EA580C'],
+      ['#FDE047', '#D97706'], ['#86EFAC', '#16A34A'], ['#67E8F9', '#0891B2'],
+      ['#60A5FA', PRIMARY_COLOR], ['#D8B4FE', '#9333EA'], ['#71717A', '#18181B'],
+      ['#FFFFFF', '#D4D4D8'],
+    ];
+
+    // トグルスイッチコンポーネント
+    const ToggleSwitch = ({ checked, onChange }) => (
+      <label className="relative inline-flex items-center cursor-pointer shrink-0">
+        <input type="checkbox" className="sr-only peer" checked={checked} onChange={e => onChange(e.target.checked)} />
+        <div className="w-10 h-[22px] bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1a73e8]"></div>
+      </label>
+    );
+
+    const CustomSlider = ({ label, value, onChange, min = -10, max = 10, step = 0.1, unit = 'px', colorMode = 'light' }) => {
+      const [localStr, setLocalStr] = useState(value.toString());
+      const valueRef = useRef(value);
+      const isDark = colorMode === 'dark';
+
+      useEffect(() => {
+        valueRef.current = value;
+        setLocalStr(value.toString());
+      }, [value]);
+
+      const applyChange = (newVal) => {
+        let clamped = Math.min(Math.max(newVal, min), max);
+        if (step < 1) {
+          const factor = Math.round(1 / step);
+          clamped = Math.round(clamped * factor) / factor;
+        } else {
+          clamped = Math.round(clamped / step) * step;
+        }
+        onChange(clamped);
+      };
+
+      const stepChange = (direction) => applyChange(valueRef.current + direction * step);
+
+      const timeoutRef = useRef(null);
+      const intervalRef = useRef(null);
+
+      const startAutoChange = (direction) => {
+        stepChange(direction); 
+        timeoutRef.current = setTimeout(() => {
+          intervalRef.current = setInterval(() => stepChange(direction), 50); 
+        }, 400); 
+      };
+
+      const stopAutoChange = () => {
+        if (timeoutRef.current) clearTimeout(timeoutRef.current);
+        if (intervalRef.current) clearInterval(intervalRef.current);
+      };
+
+      const handleInputChange = (e) => setLocalStr(e.target.value);
+      const handleInputBlur = () => {
+        let parsed = parseFloat(localStr);
+        if (isNaN(parsed)) parsed = 0;
+        applyChange(parsed);
+      };
+      const handleInputKeyDown = (e) => { if (e.key === 'Enter') handleInputBlur(); };
+
+      return (
+        <div className={`flex flex-col gap-2 mt-3 p-3 rounded-lg border ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-gray-50 border-gray-100'}`}>
+          <div className="flex justify-between items-center">
+            <span className={`text-xs font-bold ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>{label}</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <button 
+              type="button"
+              onPointerDown={(e) => { e.preventDefault(); startAutoChange(-1); }} 
+              onPointerUp={stopAutoChange} onPointerLeave={stopAutoChange}
+              className={`w-10 h-10 flex items-center justify-center rounded-full font-bold select-none transition-colors shrink-0 shadow-sm border ${
+                isDark 
+                  ? 'bg-gray-700 border-gray-600 text-gray-300 active:bg-gray-600' 
+                  : 'bg-white border-gray-300 text-gray-600 active:bg-gray-200'
+              }`}
+            >
+              <span className="material-symbols-outlined text-lg">remove</span>
+            </button>
+            <input 
+              type="range" min={min} max={max} step={step} value={value} 
+              onChange={(e) => applyChange(parseFloat(e.target.value))} 
+              className="flex-1 w-full m-0"
+              style={{ accentColor: PRIMARY_COLOR }}
+            />
+            <button 
+              type="button"
+              onPointerDown={(e) => { e.preventDefault(); startAutoChange(1); }} 
+              onPointerUp={stopAutoChange} onPointerLeave={stopAutoChange}
+              className={`w-10 h-10 flex items-center justify-center rounded-full font-bold select-none transition-colors shrink-0 shadow-sm border ${
+                isDark 
+                  ? 'bg-gray-700 border-gray-600 text-gray-300 active:bg-gray-600' 
+                  : 'bg-white border-gray-300 text-gray-600 active:bg-gray-200'
+              }`}
+            >
+              <span className="material-symbols-outlined text-lg">add</span>
+            </button>
+            <div className="flex items-center gap-1 w-[70px] shrink-0">
+              <input 
+                type="text" value={localStr} onChange={handleInputChange} onBlur={handleInputBlur} onKeyDown={handleInputKeyDown}
+                className={`w-full text-right rounded p-1.5 text-sm font-mono outline-none focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8] shadow-sm border ${
+                  isDark 
+                    ? 'bg-gray-800 border-gray-600 text-gray-300' 
+                    : 'bg-white border-gray-300 text-gray-800'
+                }`}
+              />
+              {unit && <span className={`text-[10px] font-bold ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>{unit}</span>}
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    const ColorPickerWithInput = ({ value, onChange, colorMode = 'light' }) => {
+      const isDark = colorMode === 'dark';
+
+      const getIconColor = (hexcolor) => {
+        if (!hexcolor || !hexcolor.startsWith('#')) return '#666';
+        let hex = hexcolor.replace("#", "");
+        if (hex.length === 3) hex = hex.split('').map(c => c+c).join('');
+        if (hex.length !== 6) return '#666';
+        const r = parseInt(hex.substr(0, 2), 16);
+        const g = parseInt(hex.substr(2, 2), 16);
+        const b = parseInt(hex.substr(4, 2), 16);
+        const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
+        if (yiq < 80) return '#ffffff';
+        if (yiq > 200) return '#000000';
+        return '#4b5563'; 
+      };
+
+      return (
+        <div className={`flex items-center border rounded shadow-sm overflow-hidden h-9 w-[110px] shrink-0 focus-within:border-[#1a73e8] focus-within:ring-1 focus-within:ring-[#1a73e8] ${
+          isDark ? 'bg-gray-800 border-gray-600' : 'bg-white border-gray-300'
+        }`}>
+          <label className={`w-10 h-full flex items-center justify-center cursor-pointer relative shrink-0 border-r ${isDark ? 'border-gray-600' : 'border-gray-200'}`} style={{ backgroundColor: value || '#ffffff' }}>
+            <span className="material-symbols-outlined text-[18px]" style={{ color: getIconColor(value) }}>palette</span>
+            <input type="color" value={value || '#ffffff'} onChange={e => onChange(e.target.value)} className="absolute opacity-0 w-full h-full cursor-pointer" />
+          </label>
+          <input 
+            type="text" value={value} onChange={e => onChange(e.target.value)} maxLength={7} 
+            className={`flex-1 w-full h-full px-2 text-xs font-mono uppercase outline-none bg-transparent ${isDark ? 'text-gray-300' : 'text-gray-800'}`} 
+          />
+        </div>
+      );
+    };
+
+    function App() {
+      const [activeBanner, setActiveBanner] = useState('rect'); 
+
+      const [imgRect, setImgRect] = useState(null);
+      const [imgSquare, setImgSquare] = useState(null);
+      const [dragOffsetRect, setDragOffsetRect] = useState({ x: 0, y: 0 });
+      const [dragOffsetSquare, setDragOffsetSquare] = useState({ x: 0, y: 0 });
+      const dragStartRef = useRef(null);
+
+      const [generalSettings, setGeneralSettings] = useState({ uiSize: 'normal', colorMode: 'system' });
+      
+      const [isImageMenuOpen, setIsImageMenuOpen] = useState(false);
+      const [isHelpOpen, setIsHelpOpen] = useState(false);
+      
+      const [restoreCodeInput, setRestoreCodeInput] = useState('');
+      const [currentDesignCode, setCurrentDesignCode] = useState('');
+      const [restoreValidation, setRestoreValidation] = useState(null);
+      const [activeTab, setActiveTab] = useState('text'); 
+
+      const [isPreviewVisible, setIsPreviewVisible] = useState(true);
+
+      const [showImage, setShowImage] = useState(true);
+      const [showFrame, setShowFrame] = useState(true);
+      const [showText, setShowText] = useState(true);
+
+      const [bgStyle, setBgStyle] = useState('solid'); 
+      const [themeColor, setThemeColor] = useState(PRIMARY_COLOR); 
+      const [gradientColors, setGradientColors] = useState(['#93C5FD', PRIMARY_COLOR]); 
+      const [gradientAngle, setGradientAngle] = useState(135);
+      const [frameOpacity, setFrameOpacity] = useState(100);
+      
+      const [textColor, setTextColor] = useState('#ffffff');
+      
+      const [showLogo, setShowLogo] = useState(true);
+      const [customLogoMode, setCustomLogoMode] = useState(false);
+      const [logoText, setLogoText] = useState('ユーザー主催\n投稿企画');
+      const [logoAlign, setLogoAlign] = useState('left');
+      const [logoSpacing, setLogoSpacing] = useState(0);
+
+      const [showTitle, setShowTitle] = useState(true);
+      const [titleText, setTitleText] = useState('投稿企画のタイトル');
+      const [hasHashtag, setHasHashtag] = useState(true);
+      const [showTitleLabel, setShowTitleLabel] = useState(true);
+      const [titleSpacing, setTitleSpacing] = useState(0);
+
+      const [showPeriod, setShowPeriod] = useState(true);
+      const [showPeriodLabel, setShowPeriodLabel] = useState(true);
+      const [dateInputType, setDateInputType] = useState('eventDate'); 
+      const getTodayStr = () => { const tz = new Date().getTimezoneOffset() * 60000; return new Date(Date.now() - tz).toISOString().split('T')[0]; };
+      const [eventDate, setEventDate] = useState(getTodayStr);
+      const [manualDateStr, setManualDateStr] = useState('');
+      const [isPeriodBold, setIsPeriodBold] = useState(false);
+      const [periodSpacing, setPeriodSpacing] = useState(0);
+
+      const [textStrokeEnabled, setTextStrokeEnabled] = useState(false);
+      const [textStrokeColor, setTextStrokeColor] = useState('#000000');
+      const [textStrokeWidth, setTextStrokeWidth] = useState(3.0);
+
+      const [shadowEnabled, setShadowEnabled] = useState(false);
+      const [shadowColor, setShadowColor] = useState('#000000');
+      const [shadowOpacity, setShadowOpacity] = useState(40);
+      const [shadowDistance, setShadowDistance] = useState(4);
+      const [shadowBlur, setShadowBlur] = useState(6);
+      const [shadowAngle, setShadowAngle] = useState(45);
+
+      const [fontsLoaded, setFontsLoaded] = useState(false);
+      const [renderTick, setRenderTick] = useState(0); 
+      const [previewUrl, setPreviewUrl] = useState('');
+
+      const fileInputRef = useRef(null);
+      const canvasRef = useRef(null);
+      const frameCanvasRef = useRef(null);
+
+      const [toast, setToast] = useState({ show: false, message: '', type: 'info' });
+      const toastTimeoutRef = useRef(null);
+      const [confirmDialog, setConfirmDialog] = useState({ show: false, message: '', onConfirm: null, onCancel: null });
+
+      const showToast = (message, type = 'info') => {
+        setToast({ show: true, message, type });
+        if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
+        toastTimeoutRef.current = setTimeout(() => setToast({ show: false, message: '', type: 'info' }), 3000);
+      };
+
+      const showConfirm = (message, onConfirm, onCancel = null) => {
+        setConfirmDialog({
+          show: true,
+          message,
+          onConfirm: () => {
+            setConfirmDialog({ show: false, message: '', onConfirm: null, onCancel: null });
+            if (onConfirm) onConfirm();
+          },
+          onCancel: () => {
+            setConfirmDialog({ show: false, message: '', onConfirm: null, onCancel: null });
+            if (onCancel) onCancel();
+          }
+        });
+      };
+
+      useEffect(() => {
+        addExternalResources();
+        frameCanvasRef.current = document.createElement('canvas');
+
+        const loadFonts = async () => {
+          try {
+            const fontsToLoad = [
+              '800 48px "LINE Seed JP"', '800 42px "LINE Seed JP"', '700 30px "LINE Seed JP"', '800 54px "LINE Seed JP"',
+              '400 48px "LINE Seed JP"', '400 48px "LINE Seed JP"', '700 16px "Roboto"', '800 14px "Roboto"',
+              '400 48px "Roboto"', '500 48px "Roboto"', '800 48px "Roboto"', '900 48px "Roboto"', '800 54px "Roboto"',  '900 54px "Roboto"'
+            ];
+            if (document.fonts && document.fonts.load) {
+              await Promise.allSettled(fontsToLoad.map(f => document.fonts.load(f)));
+            }
+          } catch (error) {
+            console.warn('フォントロード中にエラーが発生しました', error);
+          }
+          
+          Promise.race([
+            document.fonts ? document.fonts.ready : Promise.resolve(),
+            new Promise(resolve => setTimeout(resolve, 1500))
+          ]).then(() => {
+            setFontsLoaded(true);
+            [100, 300, 600].forEach((delay) => { setTimeout(() => setRenderTick(t => t + 1), delay); });
+          });
+        };
+        loadFonts();
+      }, []);
+
+      const currentCalculatedDate = (() => {
+        if (!eventDate) return '';
+        const d = new Date(eventDate); d.setDate(d.getDate() + 3);
+        const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+        return `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} ${days[d.getDay()]} 23:59`;
+      })();
+
+      const handleDateTypeChange = (type) => {
+        if (type === 'manual' && dateInputType === 'eventDate') setManualDateStr(currentCalculatedDate);
+        setDateInputType(type);
+      };
+
+      const processImageFile = (file) => {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              const MAX_SIZE = 2000;
+              let w = img.width, h = img.height;
+              
+              if (w > MAX_SIZE || h > MAX_SIZE) {
+                if (w > h) { h = Math.round(h * (MAX_SIZE / w)); w = MAX_SIZE; }
+                else { w = Math.round(w * (MAX_SIZE / h)); h = MAX_SIZE; }
+                
+                const cvs = document.createElement('canvas');
+                cvs.width = w; cvs.height = h;
+                const ctx = cvs.getContext('2d');
+                
+                if (file.type !== 'image/png') {
+                  ctx.fillStyle = '#FFFFFF';
+                  ctx.fillRect(0, 0, w, h);
+                }
+                
+                ctx.drawImage(img, 0, 0, w, h);
+                
+                const resizedImg = new Image();
+                resizedImg.onload = () => resolve(resizedImg);
+                resizedImg.onerror = () => reject(new Error("リサイズ画像の読み込みに失敗しました"));
+                
+                const format = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+                const quality = format === 'image/jpeg' ? 0.9 : undefined;
+                
+                resizedImg.src = cvs.toDataURL(format, quality);
+              } else {
+                resolve(img);
+              }
+            };
+            img.onerror = () => reject(new Error("画像データの読み込みに失敗しました"));
+            img.src = e.target.result;
+          };
+          reader.onerror = () => reject(new Error("ファイルの読み取りに失敗しました"));
+          reader.readAsDataURL(file);
+        });
+      };
+
+      const processAndSetImage = async (file) => {
+        try {
+          const processedImg = await processImageFile(file);
+          if (activeBanner === 'rect') { 
+            setImgRect(processedImg); setDragOffsetRect({ x: 0, y: 0 }); 
+          } else { 
+            setImgSquare(processedImg); setDragOffsetSquare({ x: 0, y: 0 }); 
+          }
+        } catch(err) {
+          console.error(err);
+          showToast('画像の処理中にエラーが発生しました。別の画像をお試しください。', 'error');
+        } finally {
+          if (fileInputRef.current) fileInputRef.current.value = '';
+        }
+      };
+
+      const handleImageUpload = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        setIsImageMenuOpen(false);
+
+        if (file.size > 5 * 1024 * 1024) {
+          showConfirm(
+            '画像サイズが大きいため、動作が重くなる可能性があります。\nそのまま使用しますか？',
+            () => processAndSetImage(file),
+            () => {
+              if (fileInputRef.current) fileInputRef.current.value = '';
+            }
+          );
+          return;
+        }
+        processAndSetImage(file);
+      };
+
+      const handleImageBtnClick = () => {
+        const otherImg = activeBanner === 'rect' ? imgSquare : imgRect;
+        if (otherImg) setIsImageMenuOpen(!isImageMenuOpen);
+        else fileInputRef.current.click();
+      };
+
+      const copyFromOther = () => {
+        if (activeBanner === 'rect') { 
+          setImgRect(imgSquare); setDragOffsetRect(dragOffsetSquare); 
+        } else { 
+          setImgSquare(imgRect); setDragOffsetSquare(dragOffsetRect); 
+        }
+        setIsImageMenuOpen(false);
+      };
+
+      const createGradient = (ctx, w, h) => {
+        const rad = (gradientAngle * Math.PI) / 180;
+        const len = Math.sqrt(w * w + h * h) / 2;
+        const cx = w / 2, cy = h / 2;
+        const x1 = cx - Math.cos(rad) * len; const y1 = cy - Math.sin(rad) * len;
+        const x2 = cx + Math.cos(rad) * len; const y2 = cy + Math.sin(rad) * len;
+        const grad = ctx.createLinearGradient(x1, y1, x2, y2);
+        
+        if (bgStyle === 'gradient') {
+          grad.addColorStop(0, gradientColors[0]);
+          grad.addColorStop(1, gradientColors[1]);
+        } else if (bgStyle === 'gradient3') {
+          grad.addColorStop(0, gradientColors[0]);
+          grad.addColorStop(0.5, gradientColors[1]);
+          grad.addColorStop(1, gradientColors[2]);
+        }
+        return grad;
+      };
+
+      const getDesignCode = () => {
+        const settings = {
+          bgStyle, themeColor, gradientColors, gradientAngle, frameOpacity,
+          textColor, customLogoMode, logoText, logoAlign, logoSpacing,
+          titleText, hasHashtag, showTitleLabel, titleSpacing,
+          showPeriodLabel, dateInputType, eventDate, manualDateStr, isPeriodBold, periodSpacing,
+          textStrokeEnabled, textStrokeColor, textStrokeWidth,
+          shadowEnabled, shadowColor, shadowOpacity, shadowDistance, shadowBlur, shadowAngle,
+          showImage, showText, showFrame,
+          showLogo, showTitle, showPeriod
+        };
+        try { return btoa(encodeURIComponent(JSON.stringify(settings))); } catch(e) { return ""; }
+      };
+
+      const handleTabRestoreClick = () => {
+        setActiveTab('restore');
+        setCurrentDesignCode(getDesignCode());
+        setRestoreCodeInput('');
+        setRestoreValidation(null);
+      };
+
+      const validateDesignCode = (code) => {
+        if (!code.trim()) return null;
+        try {
+          const parsed = JSON.parse(decodeURIComponent(atob(code.trim())));
+          if (parsed && typeof parsed === 'object' && ('bgStyle' in parsed || 'themeColor' in parsed)) {
+            return 'valid';
+          }
+          return 'invalid';
+        } catch (e) {
+          return 'invalid';
+        }
+      };
+
+      const handleRestoreInputChange = (e) => {
+        const val = e.target.value;
+        setRestoreCodeInput(val);
+        setRestoreValidation(validateDesignCode(val));
+      };
+
+      const handlePasteClick = async () => {
+        try {
+          const text = await navigator.clipboard.readText();
+          setRestoreCodeInput(text);
+          setRestoreValidation(validateDesignCode(text));
+        } catch (err) {
+          showToast('クリップボードからの読み取りに失敗しました。手動でペーストしてください。', 'error');
+        }
+      };
+
+      const applyDesignCode = () => {
+        try {
+          const settings = JSON.parse(decodeURIComponent(atob(restoreCodeInput.trim())));
+          if(settings.bgStyle !== undefined) setBgStyle(settings.bgStyle);
+          if(settings.themeColor !== undefined) setThemeColor(settings.themeColor);
+          if(settings.gradientColors !== undefined) setGradientColors(settings.gradientColors.slice(0, 2));
+          if(settings.gradientAngle !== undefined) setGradientAngle(settings.gradientAngle);
+          if(settings.frameOpacity !== undefined) setFrameOpacity(settings.frameOpacity);
+          if(settings.textColor !== undefined) setTextColor(settings.textColor);
+          if(settings.customLogoMode !== undefined) setCustomLogoMode(settings.customLogoMode);
+          if(settings.logoText !== undefined) setLogoText(settings.logoText);
+          if(settings.logoAlign !== undefined) setLogoAlign(settings.logoAlign);
+          if(settings.logoSpacing !== undefined) setLogoSpacing(settings.logoSpacing);
+          if(settings.titleText !== undefined) setTitleText(settings.titleText);
+          if(settings.hasHashtag !== undefined) setHasHashtag(settings.hasHashtag);
+          if(settings.showTitleLabel !== undefined) setShowTitleLabel(settings.showTitleLabel);
+          if(settings.titleSpacing !== undefined) setTitleSpacing(settings.titleSpacing);
+          if(settings.showPeriodLabel !== undefined) setShowPeriodLabel(settings.showPeriodLabel);
+          if(settings.dateInputType !== undefined) setDateInputType(settings.dateInputType);
+          if(settings.eventDate !== undefined) setEventDate(settings.eventDate);
+          if(settings.manualDateStr !== undefined) setManualDateStr(settings.manualDateStr);
+          if(settings.isPeriodBold !== undefined) setIsPeriodBold(settings.isPeriodBold);
+          if(settings.periodSpacing !== undefined) setPeriodSpacing(settings.periodSpacing);
+          if(settings.textStrokeEnabled !== undefined) setTextStrokeEnabled(settings.textStrokeEnabled);
+          if(settings.textStrokeColor !== undefined) setTextStrokeColor(settings.textStrokeColor);
+          if(settings.textStrokeWidth !== undefined) setTextStrokeWidth(settings.textStrokeWidth);
+          if(settings.shadowEnabled !== undefined) setShadowEnabled(settings.shadowEnabled);
+          if(settings.shadowColor !== undefined) setShadowColor(settings.shadowColor);
+          if(settings.shadowOpacity !== undefined) setShadowOpacity(settings.shadowOpacity);
+          if(settings.shadowDistance !== undefined) setShadowDistance(settings.shadowDistance);
+          if(settings.shadowBlur !== undefined) setShadowBlur(settings.shadowBlur);
+          if(settings.shadowAngle !== undefined) setShadowAngle(settings.shadowAngle);
+          if(settings.showImage !== undefined) setShowImage(settings.showImage);
+          if(settings.showText !== undefined) setShowText(settings.showText);
+          if(settings.showFrame !== undefined) setShowFrame(settings.showFrame);
+          
+          if(settings.showLogo !== undefined) setShowLogo(settings.showLogo);
+          if(settings.showTitle !== undefined) setShowTitle(settings.showTitle);
+          if(settings.showPeriod !== undefined) setShowPeriod(settings.showPeriod);
+          
+          setRestoreCodeInput('');
+          setTimeout(() => { setRenderTick(t => t + 1); }, 50);
+          showToast('デザインを復元しました', 'success');
+        } catch(e) {
+          showToast("無効な復元コードです。正しいコードを入力してください。", 'error');
+        }
+      };
+
+      const handleBannerSwitch = (type) => {
+        setActiveBanner(type);
+        setTimeout(() => setRenderTick(t => t + 1), 50);
+      };
+
+      useEffect(() => {
+        if (!fontsLoaded || !canvasRef.current || !frameCanvasRef.current) return;
+        
+        try {
+          const isRect = activeBanner === 'rect';
+          const width = isRect ? 1200 : 1000;
+          const height = isRect ? 630 : 1000;
+          const ft = 24; const r = 40;  
+          const currentImg = isRect ? imgRect : imgSquare;
+          const currentDrag = isRect ? dragOffsetRect : dragOffsetSquare;
+
+          const canvas = canvasRef.current;
+          canvas.width = width; canvas.height = height;
+          frameCanvasRef.current.width = width; frameCanvasRef.current.height = height;
+          
+          const ctx = canvas.getContext('2d');
+          const isClipping = showFrame && frameOpacity === 100;
+
+          ctx.clearRect(0, 0, width, height);
+          ctx.save();
+          if (isClipping) {
+            ctx.beginPath();
+            ctx.moveTo(ft + r, ft); ctx.lineTo(width - ft - r, ft);
+            ctx.arcTo(width - ft, ft, width - ft, ft + r, r); ctx.lineTo(width - ft, height - ft - r);
+            ctx.arcTo(width - ft, height - ft, width - ft - r, height - ft, r); ctx.lineTo(ft + r, height - ft);
+            ctx.arcTo(ft, height - ft, ft, height - ft - r, r); ctx.lineTo(ft, ft + r);
+            ctx.arcTo(ft, ft, ft + r, ft, r); ctx.closePath(); ctx.clip();
+          }
+
+          if (currentImg) {
+            if (showImage) {
+              const drawAreaW = isClipping ? width - ft * 2 : width;
+              const drawAreaH = isClipping ? height - ft * 2 : height;
+              const areaRatio = drawAreaW / drawAreaH;
+              const imgRatio = currentImg.width / currentImg.height;
+              let drawW, drawH;
+              if (imgRatio > areaRatio) {
+                drawH = drawAreaH; drawW = currentImg.width * (drawAreaH / currentImg.height);
+              } else {
+                drawW = drawAreaW; drawH = currentImg.height * (drawAreaW / currentImg.width);
+              }
+              const initX = (drawAreaW - drawW) / 2; const initY = (drawAreaH - drawH) / 2;
+              const finalX = Math.max(drawAreaW - drawW, Math.min(0, initX + currentDrag.x));
+              const finalY = Math.max(drawAreaH - drawH, Math.min(0, initY + currentDrag.y));
+              const offsetX = isClipping ? ft + finalX : finalX;
+              const offsetY = isClipping ? ft + finalY : finalY;
+              ctx.drawImage(currentImg, offsetX, offsetY, drawW, drawH);
+            } else {
+              ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, 0, width, height);
+            }
+          } else {
+            ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, 0, width, height);
+            ctx.fillStyle = '#94a3b8'; ctx.font = '700 40px "LINE Seed JP"';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('画像を選択してください', width / 2, height / 2);
+          }
+          ctx.restore();
+
+          let logoW = 150; let logoH = 150;
+          let customLines = [];
+          if (customLogoMode) {
+            ctx.font = '800 42px "LINE Seed JP"'; ctx.letterSpacing = `${logoSpacing}px`;
+            customLines = logoText.split('\n').filter(l => l.trim() !== '').slice(0, 2);
+            if (customLines.length === 0) customLines = [''];
+            let maxTextW = 0; customLines.forEach(line => { maxTextW = Math.max(maxTextW, ctx.measureText(line).width); });
+            logoW = Math.max(120, maxTextW + 55); 
+            logoH = (customLines.length * 44) + 48; 
+            ctx.letterSpacing = '0px'; 
+          }
+
+          const periodWeight = isPeriodBold ? '900' : '700';
+          const periodStr = (dateInputType === 'manual' ? manualDateStr : currentCalculatedDate) || '';
+          const dateMatch = periodStr.match(/^([\d\.]+)\s+([a-zA-Z]{3})\s+([\d:]+)$/);
+          ctx.font = '700 16px "Roboto"';
+          const labelW = showPeriodLabel ? ctx.measureText('Posting period').width + 70 : 0;
+          let periodContentW = 0;
+
+          ctx.letterSpacing = `${periodSpacing}px`;
+          if (dateMatch) {
+            ctx.font = `${periodWeight} 48px "Roboto"`; const w3 = ctx.measureText(dateMatch[3]).width;
+            ctx.font = '800 14px "Roboto"'; const dayChars = [dateMatch[2][0]||' ', dateMatch[2][1]||' ', dateMatch[2][2]||' ']; const w2 = Math.max(ctx.measureText(dayChars[0]).width, ctx.measureText(dayChars[1]).width, ctx.measureText(dayChars[2]).width);
+            ctx.font = `${periodWeight} 48px "Roboto"`; const w1 = ctx.measureText(dateMatch[1]).width;
+            periodContentW = showPeriodLabel ? Math.max(w3 + 8 + w2 + 8 + w1, labelW) :  Math.max(w3 + 12 + w2 + 12 + w1, labelW);
+          } else {
+            ctx.font = `${periodWeight} 48px "Roboto", "LINE Seed JP"`; periodContentW = Math.max(ctx.measureText(periodStr).width, labelW + 5);
+          }
+          ctx.letterSpacing = '0px';
+
+          let periodBgW = 0;
+          if (dateMatch) {
+            periodBgW = showPeriodLabel ?  periodContentW + 36 : periodContentW + 26 ;
+          } else {
+            periodBgW = showPeriodLabel ?  periodContentW + 16 : periodContentW + 16 ;
+          }
+          
+          let periodH = 0;
+          if (showPeriodLabel) {
+            periodH = 110;
+          } else {
+            periodH = 88;
+          }
+          periodH = isRect ? periodH : periodH  - 10;
+ 
+          const fullTitleText = (hasHashtag ? '#' : '') + titleText;
+          ctx.font = '900 54px "Roboto", "LINE Seed JP"'; ctx.letterSpacing = `${titleSpacing}px`;
+          const rawTitleTextW = hasHashtag ? ctx.measureText(fullTitleText).width + 10 : ctx.measureText(fullTitleText).width + 0; ctx.letterSpacing = '0px';
+          
+          let labelTextW = 0;
+          if (showTitleLabel) {
+            ctx.font = '700 30px "LINE Seed JP"';
+            labelTextW = ctx.measureText('今回のお題').width;
+          }
+          
+          const maxTitleBgW = isRect ? (width - periodBgW - 30) : (width - 30);
+          const titleBgW = Math.min(Math.max(100, Math.max(rawTitleTextW, labelTextW) + 70), maxTitleBgW);
+          const titleH = showTitleLabel ? 140 : 105;
+
+          if (showFrame) {
+            const fCtx = frameCanvasRef.current.getContext('2d');
+            fCtx.clearRect(0, 0, width, height);
+            fCtx.fillStyle = bgStyle.startsWith('gradient') ? createGradient(fCtx, width, height) : themeColor;
+            
+            fCtx.beginPath(); fCtx.rect(0, 0, width, height); 
+            fCtx.moveTo(ft + r, ft); fCtx.lineTo(width - ft - r, ft);
+            fCtx.arcTo(width - ft, ft, width - ft, ft + r, r); fCtx.lineTo(width - ft, height - ft - r);
+            fCtx.arcTo(width - ft, height - ft, width - ft - r, height - ft, r); fCtx.lineTo(ft + r, height - ft);
+            fCtx.arcTo(ft, height - ft, ft, height - ft - r, r); fCtx.lineTo(ft, ft + r);
+            fCtx.arcTo(ft, ft, ft + r, ft, r); fCtx.closePath(); fCtx.fill('evenodd');
+
+            if (showLogo) {
+              fCtx.beginPath(); fCtx.moveTo(0, 0); fCtx.lineTo(logoW, 0); fCtx.lineTo(logoW, logoH - r);
+              fCtx.arcTo(logoW, logoH, logoW - r, logoH, r); fCtx.lineTo(0, logoH); fCtx.closePath(); fCtx.fill();
+            }
+
+            if (showPeriod) {
+              fCtx.beginPath();
+              if (isRect) {
+                fCtx.moveTo(width, height); fCtx.lineTo(width, height - periodH);
+                fCtx.lineTo(width - periodBgW + r, height - periodH); fCtx.arcTo(width - periodBgW, height - periodH, width - periodBgW, height - periodH + r, r);
+                fCtx.lineTo(width - periodBgW, height); fCtx.closePath();
+              } else {
+                periodH = dateMatch ? periodH + 18 : periodH +10 ;
+                fCtx.moveTo(width, 0); fCtx.lineTo(width - periodBgW, 0);
+                fCtx.lineTo(width - periodBgW, periodH - r ); fCtx.arcTo(width - periodBgW, periodH, width - periodBgW + r, periodH, r);
+                fCtx.lineTo(width, periodH); fCtx.closePath();
+              }
+              fCtx.fill();
+            }
+
+            if (showTitle) {
+              fCtx.beginPath(); fCtx.moveTo(0, height); fCtx.lineTo(titleBgW, height);
+              fCtx.lineTo(titleBgW, height - titleH + r); fCtx.arcTo(titleBgW, height - titleH, titleBgW - r, height - titleH, r);
+              fCtx.lineTo(0, height - titleH); fCtx.closePath(); fCtx.fill();
+            }
+
+            ctx.save(); ctx.globalAlpha = frameOpacity / 100; ctx.drawImage(frameCanvasRef.current, 0, 0); ctx.restore();
+          }
+
+          if (showText) {
+            const applyShadow = () => {
+              const sr = parseInt(shadowColor.slice(1, 3), 16) || 0; const sg = parseInt(shadowColor.slice(3, 5), 16) || 0; const sb = parseInt(shadowColor.slice(5, 7), 16) || 0;
+              ctx.shadowColor = `rgba(${sr}, ${sg}, ${sb}, ${shadowOpacity / 100})`; ctx.shadowBlur = shadowBlur;
+              const rad = (shadowAngle * Math.PI) / 180; ctx.shadowOffsetX = Math.cos(rad) * shadowDistance; ctx.shadowOffsetY = Math.sin(rad) * shadowDistance;
+            };
+            const resetShadow = () => { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0; };
+
+            const drawAllTexts = (isStrokePhase) => {
+              const drawTextCustom = (text, x, y, maxWidth) => {
+                if (isStrokePhase) {
+                  ctx.strokeStyle = textStrokeColor; ctx.lineWidth = textStrokeWidth * 2; ctx.lineJoin = 'round';
+                  if (maxWidth) ctx.strokeText(text, x, y, maxWidth); else ctx.strokeText(text, x, y);
+                } else {
+                  ctx.fillStyle = textColor;
+                  if (maxWidth) ctx.fillText(text, x, y, maxWidth); else ctx.fillText(text, x, y);
+                }
+              };
+
+              ctx.textBaseline = 'middle';
+              
+              if (showLogo) {
+                if (customLogoMode) {
+                  ctx.font = '800 42px "LINE Seed JP"'; ctx.letterSpacing = `${logoSpacing}px`;
+                  ctx.textAlign = logoAlign;
+                  const lh = 44; const startY = (logoH - (customLines.length * lh)) / 2 + (lh / 2);
+                  const lx = logoAlign === 'left' ? 30 : logoW / 2;
+                  customLines.forEach((line, i) => drawTextCustom(line, lx, startY + 4 + (i * lh)));
+                  ctx.letterSpacing = '0px';
+                } else {
+                  ctx.font = '800 48px "LINE Seed JP"'; ctx.textAlign = 'center';
+                  drawTextCustom('投', 52, 56); drawTextCustom('稿', 100, 56);
+                  drawTextCustom('企', 52, 104); drawTextCustom('画', 100, 104);
+                }
+              }
+
+              if (showTitle) {
+                ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+                const titleBaseY = showFrame ? height - ft - 16 : height - 40;
+                if (showTitleLabel) { ctx.font = '700 30px "LINE Seed JP"'; drawTextCustom('今回のお題', 32, titleBaseY - 54); }
+                ctx.font = '800 54px "LINE Seed JP"'; ctx.letterSpacing = `${titleSpacing}px`;
+                let maxTextW = 1000; if (showFrame) maxTextW = titleBgW - 48;
+                drawTextCustom(fullTitleText, 32, titleBaseY+5, maxTextW); ctx.letterSpacing = '0px';
+              }
+
+              if (showPeriod) {
+                ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+                const rightX = width - (showFrame ? 36 : 30);
+                let x1=0, x2=0, x3=0; let contentLeftX = rightX;
+
+                ctx.letterSpacing = `${periodSpacing}px`;
+                if (dateMatch) {
+                  ctx.font = `${periodWeight} 42px "Roboto"`; const w3 = ctx.measureText(dateMatch[3]).width;
+                  ctx.font = '800 14px "Roboto"'; const dayChars = [dateMatch[2][0]||' ', dateMatch[2][1]||' ', dateMatch[2][2]||' ']; const w2 = Math.max(ctx.measureText(dayChars[0]).width, ctx.measureText(dayChars[1]).width, ctx.measureText(dayChars[2]).width);
+                  ctx.font = `${periodWeight} 42px "Roboto"`; const w1 = ctx.measureText(dateMatch[1]).width;
+                  x3 = rightX - w3; x2 = x3 - 8 - w2; x1 = x2 - 8 - w1; contentLeftX = x1;
+                } else {
+                  ctx.font = `${periodWeight} 42px "Roboto", "LINE Seed JP"`; contentLeftX = rightX - ctx.measureText(periodStr).width;
+                }
+                ctx.letterSpacing = '0px';
+
+                // 装飾文字(showPeriodLabel)がない場合のY座標ベースラインのズレを補正
+                const periodBaseY = isRect 
+                  ? (showFrame ? height - ft - (showPeriodLabel ? dateMatch ? 16 : 6 : dateMatch ? 18 : 8) : height - (showPeriodLabel ? dateMatch ? 40 : 32 : dateMatch ? 40 : 32)) 
+                  : (showFrame ? (showPeriodLabel ? dateMatch ? 75 : 85 : dateMatch ? 56 : 61) : (showPeriodLabel ? dateMatch ? 79 : 79 : dateMatch ? 60 : 60));
+                
+                if (showPeriodLabel) {
+                  ctx.font = '400 16px "Roboto"'; 
+                  const labelW_act = ctx.measureText('Posting period').width;
+                  const labelX = Math.min(contentLeftX, rightX - labelW_act - 10);
+                  drawTextCustom('Posting period', labelX, dateMatch ? periodBaseY - 35 : periodBaseY - 45);
+                  if (!isStrokePhase) {
+                    ctx.beginPath(); ctx.setLineDash([4, 4]); ctx.lineWidth = 1; ctx.strokeStyle = textColor;
+                    ctx.moveTo(labelX + labelW_act + 10, dateMatch ? periodBaseY - 40 : periodBaseY - 50); ctx.lineTo(rightX, dateMatch ? periodBaseY - 40 : periodBaseY - 50);
+                    ctx.stroke(); ctx.setLineDash([]);
+                  }
+                }
+
+                ctx.letterSpacing = `${periodSpacing}px`;
+                if (dateMatch) {
+                  const dayChars = [dateMatch[2][0]||' ', dateMatch[2][1]||' ', dateMatch[2][2]||' '];
+                  ctx.font = `${periodWeight} 42px "Roboto"`; 
+                  drawTextCustom(dateMatch[3], x3, periodBaseY+10); 
+                  drawTextCustom(dateMatch[1], x1, periodBaseY+10);
+
+                  ctx.font = '800 12px "Roboto"'; 
+                  ctx.textAlign = 'center';
+                  const smallY = periodBaseY - 12; 
+                  const lh = 12;
+                  const x2_center = x2 + (Math.max(ctx.measureText(dayChars[0]).width, ctx.measureText(dayChars[1]).width, ctx.measureText(dayChars[2]).width) / 2);
+                  
+                  drawTextCustom(dayChars[0], x2_center, smallY); 
+                  drawTextCustom(dayChars[1], x2_center, smallY + lh); 
+                  drawTextCustom(dayChars[2], x2_center, smallY + lh * 2);
+                  ctx.textAlign = 'left';
+                } else {
+                  ctx.font = `${periodWeight} 42px "Roboto", "LINE Seed JP"`; ctx.textAlign = 'right'; drawTextCustom(periodStr, rightX, periodBaseY);
+                }
+                ctx.letterSpacing = '0px';
+              }
+            };
+
+            if (textStrokeEnabled && textStrokeWidth > 0) {
+              if (shadowEnabled) applyShadow(); drawAllTexts(true); resetShadow(); drawAllTexts(false);
+            } else {
+              if (shadowEnabled) applyShadow(); drawAllTexts(false); resetShadow();
+            }
+          }
+          setPreviewUrl(canvas.toDataURL('image/jpeg', 0.99)); 
+          
+        } catch (err) {
+          console.warn('Canvas描画時にエラーが発生しました:', err);
+        }
+      }, [
+        activeBanner, imgRect, imgSquare, dragOffsetRect, dragOffsetSquare,
+        showImage, showFrame, showText, frameOpacity, bgStyle, themeColor, gradientColors, gradientAngle, textColor, 
+        showLogo, customLogoMode, logoText, logoAlign, logoSpacing,
+        showTitle, titleText, hasHashtag, showTitleLabel, titleSpacing,
+        showPeriod, showPeriodLabel, dateInputType, eventDate, manualDateStr, isPeriodBold, periodSpacing,
+        textStrokeEnabled, textStrokeColor, textStrokeWidth,
+        shadowEnabled, shadowColor, shadowOpacity, shadowDistance, shadowBlur, shadowAngle,
+        fontsLoaded, renderTick
+      ]);
+
+      const handleDownload = () => {
+        if (!previewUrl) return;
+        const a = document.createElement('a'); a.href = previewUrl; 
+        a.download = `puibana_${activeBanner}_${Date.now()}.jpg`; a.click();
+      };
+
+      const handlePointerDown = (e) => {
+        const currentImg = activeBanner === 'rect' ? imgRect : imgSquare;
+        const currentDrag = activeBanner === 'rect' ? dragOffsetRect : dragOffsetSquare;
+        if (!currentImg || !showImage) return;
+        dragStartRef.current = { x: e.clientX, y: e.clientY, initX: currentDrag.x, initY: currentDrag.y };
+        try { e.target.setPointerCapture(e.pointerId); } catch(err) {}
+      };
+
+      const handlePointerMove = (e) => {
+        if (!dragStartRef.current) return;
+        const dx = e.clientX - dragStartRef.current.x; const dy = e.clientY - dragStartRef.current.y;
+        const rect = e.target.getBoundingClientRect(); 
+        const trueWidth = activeBanner === 'rect' ? 1200 : 1000;
+        const ratio = trueWidth / rect.width;
+        const newX = dragStartRef.current.initX + dx * ratio;
+        const newY = dragStartRef.current.initY + dy * ratio;
+        if (activeBanner === 'rect') setDragOffsetRect({ x: newX, y: newY });
+        else setDragOffsetSquare({ x: newX, y: newY });
+      };
+
+      const handlePointerUp = (e) => { 
+        dragStartRef.current = null; 
+        try { e.target.releasePointerCapture(e.pointerId); } catch(err) {} 
+      };
+
+      const handlePointerCancel = (e) => {
+        dragStartRef.current = null;
+        try { e.target.releasePointerCapture(e.pointerId); } catch(err) {}
+      };
+
+      const handleContextMenu = () => {
+        dragStartRef.current = null;
+      };
+
+      const copyToClipboard = (text) => {
+        const fallbackCopy = () => {
+          try {
+            let textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed"; textArea.style.left = "-999999px"; textArea.style.top = "-999999px";
+            document.body.appendChild(textArea); textArea.focus(); textArea.select();
+            document.execCommand('copy'); 
+            textArea.remove();
+            showToast('復元コードをコピーしました！', 'success');
+          } catch (err) {
+            showToast('コピーに失敗しました。', 'error');
+          }
+        };
+
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(() => {
+              showToast('復元コードをコピーしました！', 'success');
+            }).catch(() => {
+              fallbackCopy();
+            });
+        } else {
+            fallbackCopy();
+        }
+      };
+
+      const textSizeClass = generalSettings.uiSize === 'large' ? 'text-base' : 'text-sm';
+      const textTitleClass = generalSettings.uiSize === 'large' ? 'text-[15px]' : 'text-sm';
+      const currentImgForMode = activeBanner === 'rect' ? imgRect : imgSquare;
+
+      return (
+        <div className={`flex flex-col h-screen overflow-hidden font-sans ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 text-gray-100' : 'bg-white text-gray-800'}`}>
+          
+          {/* カスタム通知（トースト） */}
+          {toast.show && (
+            <div className={`fixed top-4 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-lg shadow-lg font-bold text-sm flex items-center gap-2 transition-all ${
+              toast.type === 'error' ? 'bg-red-400 text-white' : 
+              toast.type === 'success' ? 'bg-[#1a73e8] text-white' : 
+              generalSettings.colorMode === 'dark' ? 'bg-gray-700 text-white' : 'bg-gray-800 text-white'
+            }`}>
+              <span className="material-symbols-outlined text-lg">
+                {toast.type === 'error' ? 'error' : toast.type === 'success' ? 'check_circle' : 'info'}
+              </span>
+              {toast.message}
+            </div>
+          )}
+
+          {/* 確認モーダル */}
+          {confirmDialog.show && (
+            <div className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4">
+               <div className={`rounded-lg shadow-xl w-full max-w-sm flex flex-col relative overflow-hidden ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border border-gray-700' : 'bg-white'}`}>
+                 <div className={`p-6 space-y-4 ${textSizeClass}`}>
+                    <div className="flex items-center gap-3">
+                      <span className="material-symbols-outlined text-yellow-400 text-3xl">warning</span>
+                      <h3 className={`font-bold text-lg ${generalSettings.colorMode === 'dark' ? 'text-white' : 'text-gray-800'}`}>確認</h3>
+                    </div>
+                    <p className={`whitespace-pre-wrap leading-relaxed ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>{confirmDialog.message}</p>
+                 </div>
+                 <div className={`p-4 border-t shrink-0 flex gap-3 ${generalSettings.colorMode === 'dark' ? 'border-gray-700 bg-gray-800' : 'border-gray-100 bg-white'}`}>
+                   <button onClick={confirmDialog.onCancel} className={`flex-1 py-2.5 font-bold rounded-lg shadow-sm transition-colors ${generalSettings.colorMode === 'dark' ? 'bg-gray-700 hover:bg-gray-600 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'}`}>
+                     キャンセル
+                   </button>
+                   <button onClick={confirmDialog.onConfirm} className="flex-1 py-2.5 bg-[#1a73e8] hover:bg-blue-700 text-white font-bold rounded-lg shadow-sm transition-colors">
+                     OK
+                   </button>
+                 </div>
+               </div>
+            </div>
+          )}
+
+          {/* 使い方モーダル */}
+          {isHelpOpen && (
+            <div className="fixed inset-0 bg-black/60 z-[50] flex items-center justify-center p-4">
+              <div className={`rounded-lg shadow-xl w-full max-w-md max-h-[90vh] flex flex-col relative overflow-hidden ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border border-gray-700' : 'bg-white'}`}>
+                <div className={`flex justify-between items-center p-4 border-b shrink-0 ${generalSettings.colorMode === 'dark' ? 'border-gray-700 bg-gray-900/50' : 'border-gray-100 bg-gray-50/80'}`}>
+                  <h3 className="text-lg font-bold flex items-center gap-2">
+                    <span className="material-symbols-outlined text-[#1a73e8]">help</span>使い方ガイド
+                  </h3>
+                </div>
+
+                <div className={`overflow-y-auto p-6 space-y-6 ${textSizeClass}`}>
+                  <section>
+                    <h4 className="font-bold border-l-4 border-[#1a73e8] pl-2 mb-2">ぷいバナ（pui-bana）について</h4>
+                    <p className={`leading-relaxed ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : ''}`}>
+                      chichi-puiの「ユーザー主催投稿企画」専用のバナー画像を、スマホやPCのブラウザ上で簡単に作成・ダウンロードできる非公式の支援ツールです。
+                    </p>
+                  </section>
+                  
+
+                  <section className={`p-4 rounded-lg border ${generalSettings.colorMode === 'dark' ? 'bg-red-900/20 border-red-800' : 'bg-red-50 border-red-100'}`}>
+                    <h4 className="font-bold text-red-500 mb-2 flex items-center gap-1.5">
+                      <span className="material-symbols-outlined text-base">release_alert</span>
+                      旧バージョン（Ver.1）との変更点
+                    </h4>
+                    <ul className="mb-3 space-y-1 list-disc pl-4 text-xs">
+                      <li>和文フォントを「Noto Sans JP」から「LINE Seed JP」に変更しました。</li>
+                      <li>お題とタグの文字数カウント上限を変更しました。（お題：10文字まで、タグ：13文字まで）</li>
+                      <li>旧バージョンの復元コードを使用した際、文字位置が若干ずれる場合があります。あらかじめご了承ください。</li>
+                    </ul>
+                    <a href="/pui-bana/" target="_blank" rel="noopener noreferrer" className="block text-center bg-red-500 text-white font-bold py-2.5 rounded hover:bg-red-600 transition-colors shadow-sm text-xs">
+                      旧バージョンはこちら<span className="material-symbols-outlined text-[14px] align-middle ml-1">open_in_new</span>
+                    </a>
+                  </section>
+
+                  <section>
+                    <h4 className="font-bold border-l-4 border-[#1a73e8] pl-2 mb-2">主な操作方法</h4>
+                    <ul className="space-y-3 pl-1">
+                      <li className="flex gap-2">
+                        <span className="material-symbols-outlined text-gray-400 text-base shrink-0 mt-0.5">image</span>
+                        <div>
+                          <strong className="block">画像のアップロード</strong>
+                          長方形・正方形で個別に画像をアップロードできます。プレビュー部分をドラッグするとトリミング位置を調整できます。
+                        </div>
+                      </li>
+                      <li className="flex gap-2">
+                        <span className="material-symbols-outlined text-gray-400 text-base shrink-0 mt-0.5">title</span>
+                        <div>
+                          <strong className="block">各種文字の入力</strong>
+                          「テキスト」タブから、企画タイトルや開催期間などを入力・微調整できます。
+                        </div>
+                      </li>
+                      <li className="flex gap-2">
+                        <span className="material-symbols-outlined text-gray-400 text-base shrink-0 mt-0.5">palette</span>
+                        <div>
+                          <strong className="block">カラーの調整</strong>
+                          「カラー＆枠線」タブから、枠線の色やグラデーション、文字のフチ・影などを細かく設定できます。
+                        </div>
+                      </li>
+                      <li className="flex gap-2">
+                        <span className="material-symbols-outlined text-gray-400 text-base shrink-0 mt-0.5">download</span>
+                        <div>
+                          <strong className="block">画像の保存</strong>
+                          プレビュー画像を<strong>長押し（PCは右クリック）</strong>するか、右上の「保存」ボタンからダウンロードできます。
+                        </div>
+                      </li>
+                      <li className="flex gap-2">
+                        <span className="material-symbols-outlined text-gray-400 text-base shrink-0 mt-0.5">security</span>
+                        <div>
+                          <strong className="block">プライバシーについて</strong>
+                          画像の合成処理はすべてお使いの端末（ブラウザ）内で行われます。外部サーバーに画像が送信されることは一切ありません。
+                        </div>
+                      </li>
+                    </ul>
+                  </section>
+
+                  <section className={`p-4 rounded-lg border ${generalSettings.colorMode === 'dark' ? 'bg-blue-900/20 border-blue-800' : 'bg-blue-50 border-blue-100'}`}>
+                    <h4 className="font-bold text-[#1a73e8] mb-2 flex items-center gap-1.5">
+                      <span className="material-symbols-outlined text-base">campaign</span>
+                      企画開催の申請フォーム
+                    </h4>
+                    <p className={`mb-3 text-xs ${generalSettings.colorMode === 'dark' ? 'text-blue-300' : 'text-blue-800'}`}>バナーができたら、chichi-puiの専用フォームから企画を申請してみましょう。</p>
+                    <a href="https://www.chichi-pui.com/events/user-events/entry/" target="_blank" rel="noopener noreferrer" className="block text-center bg-[#1a73e8] text-white font-bold py-2.5 rounded hover:bg-blue-700 transition-colors shadow-sm text-xs">
+                      申請フォームを開く<span className="material-symbols-outlined text-[14px] align-middle ml-1">open_in_new</span>
+                    </a>
+                  </section>
+
+                  <section className={`p-4 rounded-lg border ${generalSettings.colorMode === 'dark' ? 'bg-gray-700/50 border-gray-600' : 'bg-gray-50 border-gray-100'}`}>
+                    <h4 className="font-bold mb-2 flex items-center gap-1.5">
+                      <span className="material-symbols-outlined text-gray-400 text-base">person</span>
+                      作者プロフィール
+                    </h4>
+                    <p className={`mb-3 text-xs ${generalSettings.colorMode === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>開発: AIみずまわりん</p>
+                    <a href="https://www.chichi-pui.com/users/AI_MZMWRN/" target="_blank" rel="noopener noreferrer" className={`block text-center border font-bold py-2.5 rounded transition-colors shadow-sm text-xs ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-600 text-gray-300 hover:bg-gray-700' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'}`}>
+                      chichi-pui ユーザーページ<span className="material-symbols-outlined text-[14px] align-middle ml-1">open_in_new</span>
+                    </a>
+                  </section>
+
+                  <section>
+                    <h4 className="font-bold text-red-400 border-l-4 border-red-400 pl-2 mb-2 flex items-center gap-1.5">
+                      注意事項
+                    </h4>
+                    <ul className="space-y-1 pl-4 list-disc text-xs">
+                      <li>このアプリではモザイク加工ができません。事前にモザイク加工した画像をアップロードしてください。</li>
+                      <li>ブラウザでこのページを<strong>更新・再読み込みすると編集中のデータはすべて削除</strong>されます。デザインを保存したい場合は「デザイン復元」機能をご利用ください。</li>
+                      <li>もし画像を長押し保存した後、「長方形・正方形切り替えスイッチ」などが動作しなくなった場合は、<strong>画面の何もない場所（余白）を一度タップ</strong>するか、ページを少しスクロールしてみてください。</li>
+                    </ul>
+                  </section>
+
+                  <section className={`text-xs pt-4 border-t space-y-2 ${generalSettings.colorMode === 'dark' ? 'text-gray-400 border-gray-700' : 'text-gray-400 border-gray-100'}`}>
+                    <p><strong>免責事項</strong></p>
+                    <ul className="space-y-1 list-disc pl-4">
+                      <li>このアプリは「AIみずまわりん」がGeminiを併用して開発した非公式ツールであり、chichi-pui運営とは一切関係ありません。</li>
+                      <li>このアプリによって生じたトラブルについては一切の責任を負いかねます。</li>
+                      <li>このアプリは予告なく仕様を変更、あるいは公開を停止する場合がございます。</li>
+                    </ul>
+                  </section>
+
+                </div>
+                
+                <div className={`p-4 border-t shrink-0 ${generalSettings.colorMode === 'dark' ? 'border-gray-700 bg-gray-800' : 'border-gray-100 bg-white'}`}>
+                  <button onClick={() => setIsHelpOpen(false)} className={`w-full py-3 font-bold rounded-lg shadow-sm transition-colors ${generalSettings.colorMode === 'dark' ? 'bg-gray-700 hover:bg-gray-600 text-white' : 'bg-gray-800 hover:bg-gray-700 text-white'}`}>
+                    閉じる
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* フォントキャッシュ用ダミー */}
+          <div style={{ position: 'absolute', opacity: 0, pointerEvents: 'none', zIndex: -1 }}>
+            <span style={{ fontFamily: '"LINE Seed JP"', fontWeight: 400 }}>あ</span>
+            <span style={{ fontFamily: '"LINE Seed JP"', fontWeight: 700 }}>あ</span>
+            <span style={{ fontFamily: '"LINE Seed JP"', fontWeight: 800 }}>あ</span>
+            <span style={{ fontFamily: '"Roboto"', fontWeight: 400 }}>A</span>
+            <span style={{ fontFamily: '"Roboto"', fontWeight: 500 }}>A</span>
+            <span style={{ fontFamily: '"Roboto"', fontWeight: 700 }}>A</span>
+            <span style={{ fontFamily: '"Roboto"', fontWeight: 800 }}>A</span>
+            <span style={{ fontFamily: '"Roboto"', fontWeight: 900 }}>A</span>
+          </div>
+
+          <header className={`flex justify-between items-center px-4 py-2 border-b z-20 shrink-0 h-14 shadow-sm ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-800' : 'bg-white border-gray-200'}`}>
+            <div className="flex items-center gap-2">
+              <span className={`text-[10px] font-bold ${generalSettings.colorMode === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>プレビュー</span>
+              <ToggleSwitch checked={isPreviewVisible} onChange={setIsPreviewVisible} />
+            </div> 
+            
+            <div className={`flex rounded-md overflow-hidden p-[2px] ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border border-gray-700' : 'bg-gray-100 border border-gray-200 shadow-inner'}`}>
+              <button onClick={() => handleBannerSwitch('rect')} className={`px-4 py-1.5 text-xs font-bold rounded transition-all ${activeBanner === 'rect' ? 'bg-white text-[#1a73e8] shadow-sm' : 'text-gray-400 hover:text-gray-700'}`}>長方形</button>
+              <button onClick={() => handleBannerSwitch('square')} className={`px-4 py-1.5 text-xs font-bold rounded transition-all ${activeBanner === 'square' ? 'bg-white text-[#1a73e8] shadow-sm' : 'text-gray-400 hover:text-gray-700'}`}>正方形</button>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <button onClick={() => setIsHelpOpen(true)} className="flex flex-col items-center text-gray-400 hover:text-[#1a73e8]">
+                <span className="material-symbols-outlined text-[22px]">help_outline</span><span className="text-[9px] font-bold -mt-0.5">使い方</span>
+              </button>
+              <button onClick={handleDownload} className="flex flex-col items-center text-[#1a73e8] hover:text-blue-700">
+                <span className="material-symbols-outlined text-[22px]">download</span><span className="text-[9px] font-bold -mt-0.5">保存</span>
+              </button>
+            </div>
+          </header>
+
+          <main className="flex-1 flex flex-col md:flex-row overflow-hidden relative">
+            
+            {/* プレビューパネル: アニメーション付きで開閉 */}
+            <div 
+              className={`w-full shrink-0 z-10 overflow-hidden transition-all duration-300 ease-in-out ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-gray-100 border-gray-100 shadow-inner'} ${isPreviewVisible ? 'max-h-[1200px] opacity-100 md:w-1/2 border-b md:border-b-0 md:border-r' : 'max-h-0 opacity-0 md:w-0 border-transparent'}`}
+              style={{ position: 'relative' }}
+            >
+              <div className="p-4 flex flex-col w-full md:w-[50vw]">
+                <canvas ref={canvasRef} className="hidden" />
+                
+                <div className={`relative w-full aspect-[1200/630] overflow-hidden shadow-sm rounded-sm mb-3 border ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-800' : 'bg-gray-300 border-gray-200'}`}>
+                  {!fontsLoaded ? (
+                    <div className="flex items-center justify-center w-full h-full text-gray-400 font-bold flex-col gap-2">
+                      <span className="material-symbols-outlined animate-spin text-[#1a73e8]">refresh</span>
+                      フォントを準備中...
+                    </div>
+                  ) : previewUrl ? (
+                    <img 
+                      src={previewUrl} alt="バナープレビュー" 
+                      className="w-full h-full object-contain select-none cursor-move"
+                      style={{ touchAction: 'none' }} 
+                      draggable={false}
+                      onPointerDown={handlePointerDown} 
+                      onPointerMove={handlePointerMove} 
+                      onPointerUp={handlePointerUp} 
+                      onPointerLeave={handlePointerUp}
+                      onPointerCancel={handlePointerCancel}
+                      onContextMenu={handleContextMenu}
+                    />
+                  ) : (
+                    <div className={`flex items-center justify-center w-full h-full font-bold ${generalSettings.colorMode === 'dark' ? 'text-gray-600' : 'text-gray-400'}`}>画像未選択</div>
+                  )}
+                </div>
+
+                <div className="flex justify-between items-center relative">
+                  <div className="relative flex items-center gap-2">
+                    <button onClick={handleImageBtnClick} className="px-3 py-1.5 flex items-center justify-center gap-1 font-bold text-xs transition-colors rounded shadow-sm bg-[#1a73e8] text-white hover:bg-blue-700">
+                      <span className="material-symbols-outlined text-sm">image</span>画像選択<span className="text-[10px] ml-1">▼</span>
+                    </button>
+                    
+                    <input type="file" accept="image/*" onChange={handleImageUpload} ref={fileInputRef} className="hidden" />
+                    
+                    {isImageMenuOpen && (
+                      <div className={`absolute left-0 w-max min-w-[11rem] rounded-md shadow-xl border z-50 overflow-hidden text-sm font-bold ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-gray-300' : 'bg-white border-gray-100 text-gray-700'}`} style={{ top: 'auto', bottom: '1px' }}>
+                        <button onClick={() => { setIsImageMenuOpen(false); fileInputRef.current.click(); }} className={`w-full text-left px-4 py-3 flex items-center gap-2 whitespace-nowrap border-b ${generalSettings.colorMode === 'dark' ? 'text-blue-400 hover:bg-gray-700 border-gray-700' : 'text-[#1a73e8] hover:bg-blue-50 border-gray-50'}`}><span className="material-symbols-outlined text-base">upload</span>新しくアップロード</button>
+                        <button onClick={copyFromOther} className={`w-full text-left px-4 py-3 flex items-center gap-2 whitespace-nowrap ${generalSettings.colorMode === 'dark' ? 'hover:bg-gray-700' : 'hover:bg-gray-50'}`}><span className="material-symbols-outlined text-base">content_copy</span>{activeBanner === 'rect' ? '正方形' : '長方形'}と同じにする</button>
+                      </div>
+                    )}
+                  </div>
+                  
+                  {/* 結合されたセグメントコントロール風の表示切り替えボタン */}
+                  <div className={`flex rounded-md overflow-hidden border shadow-sm ${generalSettings.colorMode === 'dark' ? 'border-gray-600 bg-gray-800' : 'border-gray-300 bg-white'}`}>
+                    <button 
+                      onClick={() => setShowImage(!showImage)} 
+                      disabled={!currentImgForMode}
+                      className={`px-3 py-1.5 flex items-center justify-center gap-1.5 text-xs transition-colors border-r ${!currentImgForMode ? 'opacity-40 cursor-not-allowed' : ''} ${showImage ? (generalSettings.colorMode === 'dark' ? 'bg-gray-700 text-white' : 'bg-gray-100 text-gray-800') : (generalSettings.colorMode === 'dark' ? 'bg-gray-800 text-gray-400 hover:bg-gray-700' : 'bg-white text-gray-400 hover:bg-gray-50')} ${generalSettings.colorMode === 'dark' ? 'border-gray-600' : 'border-gray-200'}`}>
+                      <span className="material-symbols-outlined" style={{ fontSize: '18px', fontWeight: 300 }}>{showImage ? 'visibility' : 'visibility_off'}</span>
+                      <span className="font-medium">画像</span>
+                    </button>
+                    <button 
+                      onClick={() => setShowText(!showText)} 
+                      className={`px-3 py-1.5 flex items-center justify-center gap-1.5 text-xs transition-colors border-r ${showText ? (generalSettings.colorMode === 'dark' ? 'bg-gray-700 text-white' : 'bg-gray-100 text-gray-800') : (generalSettings.colorMode === 'dark' ? 'bg-gray-800 text-gray-400 hover:bg-gray-700' : 'bg-white text-gray-400 hover:bg-gray-50')} ${generalSettings.colorMode === 'dark' ? 'border-gray-600' : 'border-gray-200'}`}>
+                      <span className="material-symbols-outlined" style={{ fontSize: '18px', fontWeight: 300 }}>{showText ? 'visibility' : 'visibility_off'}</span>
+                      <span className="font-medium">文字</span>
+                    </button>
+                    <button 
+                      onClick={() => setShowFrame(!showFrame)} 
+                      className={`px-3 py-1.5 flex items-center justify-center gap-1.5 text-xs transition-colors ${showFrame ? (generalSettings.colorMode === 'dark' ? 'bg-gray-700 text-white' : 'bg-gray-100 text-gray-800') : (generalSettings.colorMode === 'dark' ? 'bg-gray-800 text-gray-400 hover:bg-gray-700' : 'bg-white text-gray-400 hover:bg-gray-50')}`}>
+                      <span className="material-symbols-outlined" style={{ fontSize: '18px', fontWeight: 300 }}>{showFrame ? 'visibility' : 'visibility_off'}</span>
+                      <span className="font-medium">枠線</span>
+                    </button>
+                  </div>
+                </div>
+                {isImageMenuOpen && <div className="fixed inset-0 z-40" onClick={() => setIsImageMenuOpen(false)}></div>}
+              </div>
+            </div>
+
+            <div className={`flex-1 flex flex-col overflow-hidden ${generalSettings.colorMode === 'dark' ? 'bg-gray-900' : 'bg-white'}`}>
+              <div className={`flex border-b shrink-0 overflow-x-auto whitespace-nowrap hide-scrollbar ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-800' : 'bg-white border-gray-100'}`}>
+                <button onClick={() => setActiveTab('text')} className={`px-4 py-3 font-bold flex justify-center items-center gap-1.5 transition-colors border-b-2 ${textSizeClass} ${activeTab === 'text' ? (generalSettings.colorMode === 'dark' ? 'text-blue-400 border-blue-400 bg-blue-900/20' : 'text-[#1a73e8] border-[#1a73e8] bg-blue-50/30') : 'text-gray-400 border-transparent hover:bg-gray-50'}`}>
+                  <span className="material-symbols-outlined text-base">title</span>テキスト
+                </button>
+                <button onClick={() => setActiveTab('color')} className={`px-4 py-3 font-bold flex justify-center items-center gap-1.5 transition-colors border-b-2 ${textSizeClass} ${activeTab === 'color' ? (generalSettings.colorMode === 'dark' ? 'text-blue-400 border-blue-400 bg-blue-900/20' : 'text-[#1a73e8] border-[#1a73e8] bg-blue-50/30') : 'text-gray-400 border-transparent hover:bg-gray-50'}`}>
+                  <span className="material-symbols-outlined text-base">palette</span>カラー&枠線
+                </button>
+                <button onClick={() => setActiveTab('settings')} className={`px-4 py-3 font-bold flex justify-center items-center gap-1.5 transition-colors border-b-2 ${textSizeClass} ${activeTab === 'settings' ? (generalSettings.colorMode === 'dark' ? 'text-blue-400 border-blue-400 bg-blue-900/20' : 'text-[#1a73e8] border-[#1a73e8] bg-blue-50/30') : 'text-gray-400 border-transparent hover:bg-gray-50'}`}>
+                  <span className="material-symbols-outlined text-base">settings</span>設定
+                </button>
+                <button onClick={handleTabRestoreClick} className={`px-4 py-3 font-bold flex justify-center items-center gap-1.5 transition-colors border-b-2 ${textSizeClass} ${activeTab === 'restore' ? (generalSettings.colorMode === 'dark' ? 'text-blue-400 border-blue-400 bg-blue-900/20' : 'text-[#1a73e8] border-[#1a73e8] bg-blue-50/30') : 'text-gray-400 border-transparent hover:bg-gray-50'}`}>
+                  <span className="material-symbols-outlined text-base">settings_backup_restore</span>デザイン復元
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto px-5 pt-2 pb-32">
+                <div className="max-w-md mx-auto">
+
+                  {activeTab === 'text' && (
+                    <>
+                      <div className={`py-5 border-b ${generalSettings.colorMode === 'dark' ? 'border-gray-800' : 'border-gray-200'}`}>
+                        <div className="flex justify-between items-center mb-2">
+                          <span className={`font-bold flex items-center gap-1.5 ${textTitleClass}`}>
+                            <span className="material-symbols-outlined text-lg text-gray-500">edit_document</span>左上ロゴ
+                          </span>
+                          <ToggleSwitch checked={showLogo} onChange={setShowLogo} />
+                        </div>
+                        {showLogo && (
+                          <>
+                            <div className="flex items-center gap-1 mb-3 pt-2">
+                              <label className="flex items-center gap-1 text-xs cursor-pointer font-bold text-gray-500">
+                                <input type="checkbox" checked={customLogoMode} onChange={e => setCustomLogoMode(e.target.checked)} className="accent-[#1a73e8] w-4 h-4" />自由に編集する
+                              </label>
+                            </div>
+                            {customLogoMode && (
+                              <div className="space-y-2 mt-2">
+                                <textarea value={logoText} onChange={e => setLogoText(e.target.value)} rows={2} placeholder="改行で2行まで" className={`w-full p-2 border outline-none rounded focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8] transition-colors ${textSizeClass} ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 focus:bg-white border-gray-300'}`} />
+                                <div className="flex gap-2">
+                                  <button onClick={() => setLogoAlign('left')} className={`flex-1 py-1.5 text-xs rounded transition-colors ${logoAlign==='left' ? 'bg-gray-700 font-bold text-white shadow-inner' : (generalSettings.colorMode === 'dark' ? 'bg-gray-800 border border-gray-700 text-gray-400 hover:bg-gray-700' : 'bg-white border border-gray-200 text-gray-400 hover:bg-gray-50')}`}>左揃え</button>
+                                  <button onClick={() => setLogoAlign('center')} className={`flex-1 py-1.5 text-xs rounded transition-colors ${logoAlign==='center' ? 'bg-gray-700 font-bold text-white shadow-inner' : (generalSettings.colorMode === 'dark' ? 'bg-gray-800 border border-gray-700 text-gray-400 hover:bg-gray-700' : 'bg-white border border-gray-200 text-gray-400 hover:bg-gray-50')}`}>中央揃え</button>
+                                </div>
+                                <CustomSlider label="文字間隔" value={logoSpacing} onChange={setLogoSpacing} colorMode={generalSettings.colorMode} />
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </div>
+
+                      <div className={`py-5 border-b ${generalSettings.colorMode === 'dark' ? 'border-gray-800' : 'border-gray-200'}`}>
+                        <div className="flex justify-between items-center mb-2">
+                          <span className={`font-bold flex items-center gap-1.5 ${textTitleClass}`}>
+                            <span className="material-symbols-outlined text-lg text-gray-500">tag</span>お題・タグ名
+                          </span>
+                          <ToggleSwitch checked={showTitle} onChange={setShowTitle} />
+                        </div>
+                        {showTitle && (
+                          <>
+                            <div className="flex gap-4 mb-3 pt-2">
+                              <label className="flex items-center gap-1 text-xs cursor-pointer font-bold text-gray-500"><input type="checkbox" checked={showTitleLabel} onChange={e => setShowTitleLabel(e.target.checked)} className="accent-[#1a73e8] w-4 h-4" />「今回のお題」を表示</label>
+                              <label className="flex items-center gap-1 text-xs cursor-pointer font-bold text-gray-500"><input type="checkbox" checked={hasHashtag} onChange={e => setHasHashtag(e.target.checked)} className="accent-[#1a73e8] w-4 h-4" /># 付与</label>
+                            </div>
+                            <div className="relative mb-3">
+                              {hasHashtag && (
+                                <span className={`absolute left-3 top-1/2 -translate-y-1/2 font-bold pointer-events-none ${generalSettings.uiSize === 'large' ? 'text-xl' : 'text-lg'} ${generalSettings.colorMode === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+                                  #
+                                </span>
+                              )}
+                              <input 
+                                type="text" 
+                                value={titleText} 
+                                onChange={e => setTitleText(e.target.value)} 
+                                placeholder="投稿企画のタイトル" 
+                                className={`w-full py-2.5 pr-10 font-bold border outline-none focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8] transition-colors rounded ${hasHashtag ? 'pl-8' : 'pl-3'} ${generalSettings.uiSize === 'large' ? 'text-xl' : 'text-lg'} ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 focus:bg-white border-gray-300'}`} 
+                              />
+                              <span className={`absolute right-3 top-1/2 -translate-y-1/2 font-bold text-sm pointer-events-none ${titleText.length === 0 ? 'text-gray-400' : hasHashtag ? titleText.length <= 13 ? 'text-[#1a73e8]' : 'text-red-500' :  titleText.length <= 10 ? 'text-[#1a73e8]' : 'text-red-500'}`}>
+                                {titleText.length}
+                              </span>
+                            </div>
+                            <CustomSlider label="文字間隔" value={titleSpacing} onChange={setTitleSpacing} colorMode={generalSettings.colorMode} />
+                          </>
+                        )}
+                      </div>
+
+                      <div className={`py-5 border-b ${generalSettings.colorMode === 'dark' ? 'border-gray-800' : 'border-gray-200'}`}>
+                        <div className="flex justify-between items-center mb-2">
+                          <span className={`font-bold flex items-center gap-1.5 ${textTitleClass}`}>
+                            <span className="material-symbols-outlined text-lg text-gray-500">calendar_month</span>締切日
+                          </span>
+                          <ToggleSwitch checked={showPeriod} onChange={setShowPeriod} />
+                        </div>
+                        {showPeriod && (
+                          <>
+                            <div className="flex gap-4 mb-3 pt-2">
+                              <label className="flex items-center gap-1 text-xs cursor-pointer font-bold text-gray-500"><input type="checkbox" checked={showPeriodLabel} onChange={e => setShowPeriodLabel(e.target.checked)} className="accent-[#1a73e8] w-4 h-4" />装飾文字</label>
+                              <label className="flex items-center gap-1 text-xs cursor-pointer font-bold text-gray-500"><input type="checkbox" checked={isPeriodBold} onChange={e => setIsPeriodBold(e.target.checked)} className="accent-[#1a73e8] w-4 h-4" />太字</label>
+                            </div>
+                            <div className={`flex gap-4 mb-3 p-2.5 rounded border w-full box-border ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-gray-50 border-gray-100'}`}>
+                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${textSizeClass} ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}><input type="radio" checked={dateInputType==='eventDate'} onChange={()=>handleDateTypeChange('eventDate')} className="accent-[#1a73e8] w-4 h-4" />開催日から指定</label>
+                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${textSizeClass} ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}><input type="radio" checked={dateInputType==='manual'} onChange={()=>handleDateTypeChange('manual')} className="accent-[#1a73e8] w-4 h-4" />自由入力</label>
+                            </div>
+                            {dateInputType === 'eventDate' ? (
+                              <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center w-full box-border">
+                                <input type="date" value={eventDate} min={getTodayStr()} onChange={e => setEventDate(e.target.value)} className={`p-2.5 border outline-none w-full sm:flex-1 rounded focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8] box-border appearance-none ${textSizeClass} ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 focus:bg-white border-gray-300'}`} />
+                                <span className={`font-bold border px-3 py-2.5 rounded shadow-sm w-full sm:w-auto box-border block text-center sm:text-left ${textSizeClass} ${generalSettings.colorMode === 'dark' ? 'bg-blue-900/30 border-blue-800 text-blue-300' : 'bg-blue-50 border-blue-200 text-blue-700'}`}>出力: {currentCalculatedDate}</span>
+                              </div>
+                            ) : (
+                              <input type="text" value={manualDateStr} onChange={e => setManualDateStr(e.target.value)} className={`w-full p-2.5 border outline-none focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8] rounded box-border block ${textSizeClass} ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 focus:bg-white border-gray-300'}`} />
+                            )}
+                            <CustomSlider label="文字間隔" value={periodSpacing} onChange={setPeriodSpacing} colorMode={generalSettings.colorMode} />
+                          </>
+                        )}
+                      </div>
+                    </>
+                  )}
+
+                  {activeTab === 'color' && (
+                    <>
+                      <div className={`py-5 border-b ${generalSettings.colorMode === 'dark' ? 'border-gray-800' : 'border-gray-200'}`}>
+                        <div className="flex gap-4 mb-4">
+                          <span className={`font-bold flex items-center gap-1.5 ${textTitleClass}`}><span className="material-symbols-outlined text-lg text-gray-500">border_outer</span>枠線設定</span>
+                          <label className="flex items-center gap-1.5 text-sm cursor-pointer font-bold text-gray-400 ml-auto"><input type="radio" checked={bgStyle==='solid'} onChange={()=>setBgStyle('solid')} className="accent-[#1a73e8] w-4 h-4" />単色</label>
+                          <label className="flex items-center gap-1.5 text-sm cursor-pointer font-bold text-gray-500"><input type="radio" checked={bgStyle==='gradient'} onChange={()=>setBgStyle('gradient')} className="accent-[#1a73e8] w-4 h-4" />グラデ</label>
+                        </div>
+
+                        {bgStyle === 'solid' ? (
+                          <div className="flex items-center gap-2 mb-3">
+                            <ColorPickerWithInput value={themeColor} onChange={setThemeColor} colorMode={generalSettings.colorMode} />
+                            <div className={`w-[1px] h-6 mx-1 ${generalSettings.colorMode === 'dark' ? 'bg-gray-700' : 'bg-gray-300'}`}></div>
+                            <div className="flex flex-wrap gap-2 items-center">
+                              {SOLID_COLORS.map(c => <button key={c} onClick={() => setThemeColor(c)} className={`w-8 h-8 rounded border shadow-sm ${themeColor===c ? 'ring-2 ring-offset-2 ring-[#1a73e8] border-transparent' : (generalSettings.colorMode === 'dark' ? 'border-gray-600' : 'border-gray-200')}`} style={{backgroundColor: c}} />)}
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="space-y-3">
+                            <div className={`flex flex-wrap items-center gap-1.5 p-2.5 rounded border ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-gray-50 border-gray-200'}`}>
+                              <div className="flex flex-col gap-1">
+                                <span className="text-[10px] font-bold text-gray-500">開始色</span>
+                                <ColorPickerWithInput value={gradientColors[0]} onChange={c => setGradientColors([c, gradientColors[1]])} colorMode={generalSettings.colorMode} />
+                              </div>
+                              <span className="material-symbols-outlined text-gray-400 text-sm mt-4">arrow_forward</span>
+                              <div className="flex flex-col gap-1">
+                                <span className="text-[10px] font-bold text-gray-500">終了色</span>
+                                <ColorPickerWithInput value={gradientColors[1]} onChange={c => setGradientColors([gradientColors[0], c])} colorMode={generalSettings.colorMode} />
+                              </div>
+                            </div>
+
+                            <div className="flex flex-wrap gap-2 items-center">
+                              {NEW_GRADIENTS_2.map((g, i) => <button key={i} onClick={() => setGradientColors(g)} className={`w-8 h-8 rounded border shadow-sm ${gradientColors[0]===g[0] && gradientColors[1]===g[1] ? 'ring-2 ring-offset-2 ring-[#1a73e8] border-transparent' : (generalSettings.colorMode === 'dark' ? 'border-gray-600' : 'border-gray-200')}`} style={{background: `linear-gradient(135deg, ${g[0]}, ${g[1]})`}} />)}
+                            </div>
+                            
+                            <CustomSlider label="角度" value={gradientAngle} onChange={setGradientAngle} min={0} max={360} step={1} unit="°" colorMode={generalSettings.colorMode} />
+                          </div>
+                        )}
+                        <div className={`mt-4 pt-4 border-t ${generalSettings.colorMode === 'dark' ? 'border-gray-800' : 'border-gray-100'}`}>
+                          <CustomSlider label="不透明度" value={frameOpacity} onChange={setFrameOpacity} min={0} max={100} step={1} unit="%" colorMode={generalSettings.colorMode} />
+                        </div>
+                      </div>
+
+                      <div className={`py-5 border-b ${generalSettings.colorMode === 'dark' ? 'border-gray-800' : 'border-gray-200'}`}>
+                        <div className="flex items-center justify-between mb-3">
+                          <span className={`font-bold flex items-center gap-1.5 ${textTitleClass}`}><span className="material-symbols-outlined text-lg text-gray-500">format_color_text</span>基本の文字色</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <ColorPickerWithInput value={textColor} onChange={setTextColor} colorMode={generalSettings.colorMode} />
+                          <div className={`w-[1px] h-6 mx-1 ${generalSettings.colorMode === 'dark' ? 'bg-gray-700' : 'bg-gray-300'}`}></div>
+                          <button onClick={() => setTextColor('#ffffff')} className={`w-8 h-8 rounded border shadow-sm ${textColor==='#ffffff' ? 'ring-2 ring-offset-2 ring-[#1a73e8] border-transparent' : (generalSettings.colorMode === 'dark' ? 'border-gray-600' : 'border-gray-200')}`} style={{backgroundColor: '#ffffff'}}></button>
+                          <button onClick={() => setTextColor('#000000')} className={`w-8 h-8 rounded border shadow-sm ${textColor==='#000000' ? 'ring-2 ring-offset-2 ring-[#1a73e8] border-transparent' : (generalSettings.colorMode === 'dark' ? 'border-gray-600' : 'border-gray-200')}`} style={{backgroundColor: '#000000'}}></button>
+                        </div>
+                      </div>
+
+                      <div className={`py-5 border-b ${generalSettings.colorMode === 'dark' ? 'border-gray-800' : 'border-gray-200'}`}>
+                        <div className="flex justify-between items-center mb-2">
+                          <span className={`font-bold flex items-center gap-1.5 ${textTitleClass}`}><span className="material-symbols-outlined text-lg text-gray-500">border_color</span>文字のフチ線</span>
+                          <ToggleSwitch checked={textStrokeEnabled} onChange={setTextStrokeEnabled} />
+                        </div>
+                        {textStrokeEnabled && (
+                          <div className="mt-3">
+                            <div className="flex items-center gap-3 mb-2">
+                              <span className="text-xs font-bold text-gray-500">フチの色</span>
+                              <ColorPickerWithInput value={textStrokeColor} onChange={setTextStrokeColor} colorMode={generalSettings.colorMode} />
+                            </div>
+                            <CustomSlider label="太さ" value={textStrokeWidth} onChange={setTextStrokeWidth} min={0} max={10} step={0.1} unit="px" colorMode={generalSettings.colorMode} />
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="py-5">
+                        <div className="flex justify-between items-center mb-2">
+                          <span className={`font-bold flex items-center gap-1.5 ${textTitleClass}`}><span className="material-symbols-outlined text-lg text-gray-500">layers</span>文字のシャドウ</span>
+                          <ToggleSwitch checked={shadowEnabled} onChange={setShadowEnabled} />
+                        </div>
+                        {shadowEnabled && (
+                          <div className="mt-3">
+                            <div className="flex items-center gap-3 mb-2">
+                              <span className="text-xs font-bold text-gray-500">影の色</span>
+                              <ColorPickerWithInput value={shadowColor} onChange={setShadowColor} colorMode={generalSettings.colorMode} />
+                            </div>
+                            <CustomSlider label="不透明度" value={shadowOpacity} onChange={setShadowOpacity} min={0} max={100} step={1} unit="%" colorMode={generalSettings.colorMode} />
+                            <CustomSlider label="距離" value={shadowDistance} onChange={setShadowDistance} min={0} max={20} step={1} unit="px" colorMode={generalSettings.colorMode} />
+                            <CustomSlider label="角度" value={shadowAngle} onChange={setShadowAngle} min={0} max={360} step={1} unit="°" colorMode={generalSettings.colorMode} />
+                            <CustomSlider label="ぼかし" value={shadowBlur} onChange={setShadowBlur} min={0} max={30} step={1} unit="px" colorMode={generalSettings.colorMode} />
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  )}
+
+                  {activeTab === 'settings' && (
+                    <div className={`py-5 ${textSizeClass}`}>
+                      <section>
+                        <h4 className="font-bold border-l-4 border-[#1a73e8] pl-2 mb-4">一般設定</h4>
+                        <div className="space-y-6 pl-1">
+                          <div>
+                            <div className="font-bold mb-2 flex justify-between">UIの文字サイズ<span className="text-[10px] text-gray-400 font-normal mt-1">画面の文字の大きさ</span></div>
+                            <div className="flex gap-4">
+                              <label className="flex items-center gap-1.5 cursor-pointer font-bold text-gray-600"><input type="radio" checked={generalSettings.uiSize === 'normal'} onChange={() => setGeneralSettings({...generalSettings, uiSize: 'normal'})} className="accent-[#1a73e8] w-4 h-4" />標準</label>
+                              <label className="flex items-center gap-1.5 cursor-pointer font-bold text-gray-600"><input type="radio" checked={generalSettings.uiSize === 'large'} onChange={() => setGeneralSettings({...generalSettings, uiSize: 'large'})} className="accent-[#1a73e8] w-4 h-4" />大</label>
+                            </div>
+                          </div>
+                          <div>
+                            <div className="font-bold mb-2 flex justify-between">カラーモード<span className="text-[10px] text-gray-400 font-normal mt-1">画面の配色テーマ</span></div>
+                            <div className="flex gap-4">
+                              <label className="flex items-center gap-1.5 cursor-pointer font-bold text-gray-600"><input type="radio" checked={generalSettings.colorMode === 'system'} onChange={() => setGeneralSettings({...generalSettings, colorMode: 'system'})} className="accent-[#1a73e8] w-4 h-4" />システム</label>
+                              <label className="flex items-center gap-1.5 cursor-pointer font-bold text-gray-600"><input type="radio" checked={generalSettings.colorMode === 'light'} onChange={() => setGeneralSettings({...generalSettings, colorMode: 'light'})} className="accent-[#1a73e8] w-4 h-4" />ライト</label>
+                              <label className="flex items-center gap-1.5 cursor-pointer font-bold text-gray-600"><input type="radio" checked={generalSettings.colorMode === 'dark'} onChange={() => setGeneralSettings({...generalSettings, colorMode: 'dark'})} className="accent-[#1a73e8] w-4 h-4" />ダーク</label>
+                            </div>
+                          </div>
+                        </div>
+                      </section>
+                    </div>
+                  )}
+
+                  {activeTab === 'restore' && (
+                    <div className={`py-5 ${textSizeClass}`}>
+                      <p className={`leading-relaxed text-sm mb-6 ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                        現在のデザイン設定をコードとして保存したり、以前のコードを読み込んでデザインを復元することができます。（※画像データは含まれません）
+                      </p>
+
+                      <section className="mb-6">
+                        <h4 className="font-bold border-l-4 border-[#1a73e8] pl-2 mb-3">デザインを保存</h4>
+                        <div className="flex gap-2">
+                          <input type="text" readOnly value={currentDesignCode} className={`flex-1 p-2 text-xs font-mono border rounded outline-none ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-gray-400' : 'bg-gray-50 border-gray-200 text-gray-500'}`} onClick={(e)=>e.target.select()} />
+                          <button onClick={() => copyToClipboard(currentDesignCode)} className="bg-[#1a73e8] hover:bg-blue-700 text-white px-4 py-2 rounded text-xs font-bold transition-colors shadow-sm whitespace-nowrap flex items-center gap-1">
+                            <span className="material-symbols-outlined text-[14px]">content_copy</span>コピー
+                          </button>
+                        </div>
+                      </section>
+
+                      <section className={`pt-6 border-t ${generalSettings.colorMode === 'dark' ? 'border-gray-700' : 'border-gray-200'}`}>
+                        <h4 className="font-bold border-l-4 border-gray-400 pl-2 mb-3">デザインを復元</h4>
+                        <div className="flex flex-col gap-3">
+                          <div className="flex gap-2">
+                            <input type="text" placeholder="復元コードをペースト..." value={restoreCodeInput} onChange={handleRestoreInputChange} className={`flex-1 p-2 text-xs font-mono border rounded outline-none focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8] ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-white' : 'bg-white border-gray-300'}`} />
+                            <button onClick={handlePasteClick} className={`px-4 py-2 rounded text-xs font-bold transition-colors shadow-sm whitespace-nowrap border flex items-center gap-1 ${generalSettings.colorMode === 'dark' ? 'bg-gray-700 border-gray-600 text-white hover:bg-gray-600' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
+                              <span className="material-symbols-outlined text-[14px]">content_paste</span>ペースト
+                            </button>
+                          </div>
+                          {restoreValidation === 'valid' && <div className="text-green-600 text-xs font-bold flex items-center gap-1"><span className="material-symbols-outlined text-[14px]">check_circle</span>有効なコードです</div>}
+                          {restoreValidation === 'invalid' && <div className="text-red-400 text-xs font-bold flex items-center gap-1"><span className="material-symbols-outlined text-[14px]">error</span>無効なコードです</div>}
+                          
+                          <button onClick={applyDesignCode} disabled={restoreValidation !== 'valid'} className="mt-2 w-full py-3 bg-[#1a73e8] hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-bold rounded-lg shadow-sm transition-colors">
+                            反映する
+                          </button>
+                        </div>
+                      </section>
+                    </div>
+                  )}
+
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
