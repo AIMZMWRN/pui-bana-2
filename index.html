@@ -227,7 +227,7 @@
       const [dragOffsetSquare, setDragOffsetSquare] = useState({ x: 0, y: 0 });
       const dragStartRef = useRef(null);
 
-      const [generalSettings, setGeneralSettings] = useState({ uiSize: 'normal', colorMode: 'system' });
+      const [generalSettings, setGeneralSettings] = useState({ uiSize: 'normal', colorMode: 'system', exportScale: 1 });
       
       const [isImageMenuOpen, setIsImageMenuOpen] = useState(false);
       const [isHelpOpen, setIsHelpOpen] = useState(false);
@@ -577,17 +577,25 @@
         
         try {
           const isRect = activeBanner === 'rect';
-          const width = isRect ? 1200 : 1000;
-          const height = isRect ? 630 : 1000;
+          const baseWidth = isRect ? 1200 : 1000;
+          const baseHeight = isRect ? 630 : 1000;
+          const scale = generalSettings.exportScale || 1;
+          const width = baseWidth;
+          const height = baseHeight;
+          const canvasWidth = baseWidth * scale;
+          const canvasHeight = baseHeight * scale;
+
           const ft = 24; const r = 40;  
           const currentImg = isRect ? imgRect : imgSquare;
           const currentDrag = isRect ? dragOffsetRect : dragOffsetSquare;
 
           const canvas = canvasRef.current;
-          canvas.width = width; canvas.height = height;
-          frameCanvasRef.current.width = width; frameCanvasRef.current.height = height;
+          canvas.width = canvasWidth; canvas.height = canvasHeight;
+          frameCanvasRef.current.width = canvasWidth; frameCanvasRef.current.height = canvasHeight;
           
           const ctx = canvas.getContext('2d');
+          ctx.scale(scale, scale);
+          
           const isClipping = showFrame && frameOpacity === 100;
 
           ctx.clearRect(0, 0, width, height);
@@ -691,6 +699,7 @@
 
           if (showFrame) {
             const fCtx = frameCanvasRef.current.getContext('2d');
+            fCtx.scale(scale, scale);
             fCtx.clearRect(0, 0, width, height);
             fCtx.fillStyle = bgStyle.startsWith('gradient') ? createGradient(fCtx, width, height) : themeColor;
             
@@ -727,14 +736,14 @@
               fCtx.lineTo(0, height - titleH); fCtx.closePath(); fCtx.fill();
             }
 
-            ctx.save(); ctx.globalAlpha = frameOpacity / 100; ctx.drawImage(frameCanvasRef.current, 0, 0); ctx.restore();
+            ctx.save(); ctx.globalAlpha = frameOpacity / 100; ctx.drawImage(frameCanvasRef.current, 0, 0, width, height); ctx.restore();
           }
 
           if (showText) {
             const applyShadow = () => {
               const sr = parseInt(shadowColor.slice(1, 3), 16) || 0; const sg = parseInt(shadowColor.slice(3, 5), 16) || 0; const sb = parseInt(shadowColor.slice(5, 7), 16) || 0;
-              ctx.shadowColor = `rgba(${sr}, ${sg}, ${sb}, ${shadowOpacity / 100})`; ctx.shadowBlur = shadowBlur;
-              const rad = (shadowAngle * Math.PI) / 180; ctx.shadowOffsetX = Math.cos(rad) * shadowDistance; ctx.shadowOffsetY = Math.sin(rad) * shadowDistance;
+              ctx.shadowColor = `rgba(${sr}, ${sg}, ${sb}, ${shadowOpacity / 100})`; ctx.shadowBlur = shadowBlur * scale;
+              const rad = (shadowAngle * Math.PI) / 180; ctx.shadowOffsetX = Math.cos(rad) * shadowDistance * scale; ctx.shadowOffsetY = Math.sin(rad) * shadowDistance * scale;
             };
             const resetShadow = () => { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0; };
 
@@ -838,7 +847,7 @@
               if (shadowEnabled) applyShadow(); drawAllTexts(false); resetShadow();
             }
           }
-          setPreviewUrl(canvas.toDataURL('image/jpeg', 0.99)); 
+          setPreviewUrl(canvas.toDataURL('image/jpeg', 1.00)); 
           
         } catch (err) {
           console.warn('Canvas描画時にエラーが発生しました:', err);
@@ -851,13 +860,15 @@
         showPeriod, showPeriodLabel, dateInputType, eventDate, manualDateStr, isPeriodBold, periodSpacing,
         textStrokeEnabled, textStrokeColor, textStrokeWidth,
         shadowEnabled, shadowColor, shadowOpacity, shadowDistance, shadowBlur, shadowAngle,
-        fontsLoaded, renderTick
+        fontsLoaded, renderTick, generalSettings.exportScale
       ]);
 
       const handleDownload = () => {
         if (!previewUrl) return;
         const a = document.createElement('a'); a.href = previewUrl; 
-        a.download = `puibana_${activeBanner}_${Date.now()}.jpg`; a.click();
+        const scaleSuffix = generalSettings.exportScale === 2 ? '_2x' : '';
+        a.download = `puibana_${activeBanner}${scaleSuffix}_${Date.now()}.jpg`; 
+        a.click();
       };
 
       const handlePointerDown = (e) => {
@@ -989,6 +1000,7 @@
                       旧バージョン（Ver.1）との変更点
                     </h4>
                     <ul className="mb-3 space-y-1 list-disc pl-4 text-xs">
+                      <li><strong>高解像度（2倍サイズ）での画像保存に対応しました。</strong>解像度は「設定」タブから変更できます。</li>
                       <li>和文フォントを「Noto Sans JP」から「LINE Seed JP」に変更しました。</li>
                       <li>お題とタグの文字数カウント上限を変更しました。（お題：10文字まで、タグ：13文字まで）</li>
                       <li>旧バージョンの復元コードを使用した際、文字位置が若干ずれる場合があります。あらかじめご了承ください。</li>
@@ -1416,18 +1428,29 @@
                         <h4 className="font-bold border-l-4 border-[#1a73e8] pl-2 mb-4">一般設定</h4>
                         <div className="space-y-6 pl-1">
                           <div>
+                            <div className="font-bold mb-2 flex justify-between">画像出力サイズ<span className="text-[10px] text-gray-400 font-normal mt-1">保存画像の解像度</span></div>
+                            <div className="flex gap-4">
+                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                                <input type="radio" checked={generalSettings.exportScale === 1} onChange={() => setGeneralSettings({...generalSettings, exportScale: 1})} className="accent-[#1a73e8] w-4 h-4" />原寸
+                              </label>
+                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                                <input type="radio" checked={generalSettings.exportScale === 2} onChange={() => setGeneralSettings({...generalSettings, exportScale: 2})} className="accent-[#1a73e8] w-4 h-4" />2倍 (高画質)
+                              </label>
+                            </div>
+                          </div>
+                          <div>
                             <div className="font-bold mb-2 flex justify-between">UIの文字サイズ<span className="text-[10px] text-gray-400 font-normal mt-1">画面の文字の大きさ</span></div>
                             <div className="flex gap-4">
-                              <label className="flex items-center gap-1.5 cursor-pointer font-bold text-gray-600"><input type="radio" checked={generalSettings.uiSize === 'normal'} onChange={() => setGeneralSettings({...generalSettings, uiSize: 'normal'})} className="accent-[#1a73e8] w-4 h-4" />標準</label>
-                              <label className="flex items-center gap-1.5 cursor-pointer font-bold text-gray-600"><input type="radio" checked={generalSettings.uiSize === 'large'} onChange={() => setGeneralSettings({...generalSettings, uiSize: 'large'})} className="accent-[#1a73e8] w-4 h-4" />大</label>
+                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}><input type="radio" checked={generalSettings.uiSize === 'normal'} onChange={() => setGeneralSettings({...generalSettings, uiSize: 'normal'})} className="accent-[#1a73e8] w-4 h-4" />標準</label>
+                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}><input type="radio" checked={generalSettings.uiSize === 'large'} onChange={() => setGeneralSettings({...generalSettings, uiSize: 'large'})} className="accent-[#1a73e8] w-4 h-4" />大</label>
                             </div>
                           </div>
                           <div>
                             <div className="font-bold mb-2 flex justify-between">カラーモード<span className="text-[10px] text-gray-400 font-normal mt-1">画面の配色テーマ</span></div>
                             <div className="flex gap-4">
-                              <label className="flex items-center gap-1.5 cursor-pointer font-bold text-gray-600"><input type="radio" checked={generalSettings.colorMode === 'system'} onChange={() => setGeneralSettings({...generalSettings, colorMode: 'system'})} className="accent-[#1a73e8] w-4 h-4" />システム</label>
-                              <label className="flex items-center gap-1.5 cursor-pointer font-bold text-gray-600"><input type="radio" checked={generalSettings.colorMode === 'light'} onChange={() => setGeneralSettings({...generalSettings, colorMode: 'light'})} className="accent-[#1a73e8] w-4 h-4" />ライト</label>
-                              <label className="flex items-center gap-1.5 cursor-pointer font-bold text-gray-600"><input type="radio" checked={generalSettings.colorMode === 'dark'} onChange={() => setGeneralSettings({...generalSettings, colorMode: 'dark'})} className="accent-[#1a73e8] w-4 h-4" />ダーク</label>
+                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}><input type="radio" checked={generalSettings.colorMode === 'system'} onChange={() => setGeneralSettings({...generalSettings, colorMode: 'system'})} className="accent-[#1a73e8] w-4 h-4" />システム</label>
+                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}><input type="radio" checked={generalSettings.colorMode === 'light'} onChange={() => setGeneralSettings({...generalSettings, colorMode: 'light'})} className="accent-[#1a73e8] w-4 h-4" />ライト</label>
+                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}><input type="radio" checked={generalSettings.colorMode === 'dark'} onChange={() => setGeneralSettings({...generalSettings, colorMode: 'dark'})} className="accent-[#1a73e8] w-4 h-4" />ダーク</label>
                             </div>
                           </div>
                         </div>
