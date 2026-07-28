@@ -288,8 +288,11 @@
       const [previewUrl, setPreviewUrl] = useState('');
 
       const fileInputRef = useRef(null);
+      const jsonFileInputRef = useRef(null);
       const canvasRef = useRef(null);
       const frameCanvasRef = useRef(null);
+
+      const [showTextRestore, setShowTextRestore] = useState(false);
 
       const [toast, setToast] = useState({ show: false, message: '', type: 'info' });
       const toastTimeoutRef = useRef(null);
@@ -519,49 +522,119 @@
         }
       };
 
+      const applySettingsObject = (settings) => {
+        if(settings.bgStyle !== undefined) setBgStyle(settings.bgStyle);
+        if(settings.themeColor !== undefined) setThemeColor(settings.themeColor);
+        if(settings.gradientColors !== undefined) setGradientColors(settings.gradientColors.slice(0, 2));
+        if(settings.gradientAngle !== undefined) setGradientAngle(settings.gradientAngle);
+        if(settings.frameOpacity !== undefined) setFrameOpacity(settings.frameOpacity);
+        if(settings.textColor !== undefined) setTextColor(settings.textColor);
+        if(settings.customLogoMode !== undefined) setCustomLogoMode(settings.customLogoMode);
+        if(settings.logoText !== undefined) setLogoText(settings.logoText);
+        if(settings.logoAlign !== undefined) setLogoAlign(settings.logoAlign);
+        if(settings.logoSpacing !== undefined) setLogoSpacing(settings.logoSpacing);
+        if(settings.titleText !== undefined) setTitleText(settings.titleText);
+        if(settings.hasHashtag !== undefined) setHasHashtag(settings.hasHashtag);
+        if(settings.showTitleLabel !== undefined) setShowTitleLabel(settings.showTitleLabel);
+        if(settings.titleSpacing !== undefined) setTitleSpacing(settings.titleSpacing);
+        if(settings.showPeriodLabel !== undefined) setShowPeriodLabel(settings.showPeriodLabel);
+        if(settings.dateInputType !== undefined) setDateInputType(settings.dateInputType);
+        if(settings.eventDate !== undefined) setEventDate(settings.eventDate);
+        if(settings.manualDateStr !== undefined) setManualDateStr(settings.manualDateStr);
+        if(settings.isPeriodBold !== undefined) setIsPeriodBold(settings.isPeriodBold);
+        if(settings.periodSpacing !== undefined) setPeriodSpacing(settings.periodSpacing);
+        if(settings.textStrokeEnabled !== undefined) setTextStrokeEnabled(settings.textStrokeEnabled);
+        if(settings.textStrokeColor !== undefined) setTextStrokeColor(settings.textStrokeColor);
+        if(settings.textStrokeWidth !== undefined) setTextStrokeWidth(settings.textStrokeWidth);
+        if(settings.shadowEnabled !== undefined) setShadowEnabled(settings.shadowEnabled);
+        if(settings.shadowColor !== undefined) setShadowColor(settings.shadowColor);
+        if(settings.shadowOpacity !== undefined) setShadowOpacity(settings.shadowOpacity);
+        if(settings.shadowDistance !== undefined) setShadowDistance(settings.shadowDistance);
+        if(settings.shadowBlur !== undefined) setShadowBlur(settings.shadowBlur);
+        if(settings.shadowAngle !== undefined) setShadowAngle(settings.shadowAngle);
+        if(settings.showImage !== undefined) setShowImage(settings.showImage);
+        if(settings.showText !== undefined) setShowText(settings.showText);
+        if(settings.showFrame !== undefined) setShowFrame(settings.showFrame);
+        
+        if(settings.showLogo !== undefined) setShowLogo(settings.showLogo);
+        if(settings.showTitle !== undefined) setShowTitle(settings.showTitle);
+        if(settings.showPeriod !== undefined) setShowPeriod(settings.showPeriod);
+        
+        setTimeout(() => { setRenderTick(t => t + 1); }, 50);
+      };
+
+      const getFullDesignData = () => {
+        const settings = {
+          bgStyle, themeColor, gradientColors, gradientAngle, frameOpacity,
+          textColor, customLogoMode, logoText, logoAlign, logoSpacing,
+          titleText, hasHashtag, showTitleLabel, titleSpacing,
+          showPeriodLabel, dateInputType, eventDate, manualDateStr, isPeriodBold, periodSpacing,
+          textStrokeEnabled, textStrokeColor, textStrokeWidth,
+          shadowEnabled, shadowColor, shadowOpacity, shadowDistance, shadowBlur, shadowAngle,
+          showImage, showText, showFrame,
+          showLogo, showTitle, showPeriod,
+          imgRectData: imgRect ? imgRect.src : null,
+          imgSquareData: imgSquare ? imgSquare.src : null,
+          dragOffsetRect,
+          dragOffsetSquare
+        };
+        return JSON.stringify(settings);
+      };
+
+      const handleDownloadJSON = () => {
+        const dataStr = getFullDesignData();
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `puibana_design_${Date.now()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('デザインデータを保存しました', 'success');
+      };
+
+      const handleUploadJSON = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const settings = JSON.parse(event.target.result);
+            applySettingsObject(settings);
+            
+            if (settings.imgRectData) {
+               const img = new Image();
+               img.onload = () => setImgRect(img);
+               img.src = settings.imgRectData;
+            } else {
+               setImgRect(null);
+            }
+            if (settings.imgSquareData) {
+               const img = new Image();
+               img.onload = () => setImgSquare(img);
+               img.src = settings.imgSquareData;
+            } else {
+               setImgSquare(null);
+            }
+            if (settings.dragOffsetRect) setDragOffsetRect(settings.dragOffsetRect);
+            if (settings.dragOffsetSquare) setDragOffsetSquare(settings.dragOffsetSquare);
+            
+            showToast('デザインデータを復元しました', 'success');
+          } catch (err) {
+            showToast('ファイルの読み込みに失敗しました', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      };
+
       const applyDesignCode = () => {
         try {
           const settings = JSON.parse(decodeURIComponent(atob(restoreCodeInput.trim())));
-          if(settings.bgStyle !== undefined) setBgStyle(settings.bgStyle);
-          if(settings.themeColor !== undefined) setThemeColor(settings.themeColor);
-          if(settings.gradientColors !== undefined) setGradientColors(settings.gradientColors.slice(0, 2));
-          if(settings.gradientAngle !== undefined) setGradientAngle(settings.gradientAngle);
-          if(settings.frameOpacity !== undefined) setFrameOpacity(settings.frameOpacity);
-          if(settings.textColor !== undefined) setTextColor(settings.textColor);
-          if(settings.customLogoMode !== undefined) setCustomLogoMode(settings.customLogoMode);
-          if(settings.logoText !== undefined) setLogoText(settings.logoText);
-          if(settings.logoAlign !== undefined) setLogoAlign(settings.logoAlign);
-          if(settings.logoSpacing !== undefined) setLogoSpacing(settings.logoSpacing);
-          if(settings.titleText !== undefined) setTitleText(settings.titleText);
-          if(settings.hasHashtag !== undefined) setHasHashtag(settings.hasHashtag);
-          if(settings.showTitleLabel !== undefined) setShowTitleLabel(settings.showTitleLabel);
-          if(settings.titleSpacing !== undefined) setTitleSpacing(settings.titleSpacing);
-          if(settings.showPeriodLabel !== undefined) setShowPeriodLabel(settings.showPeriodLabel);
-          if(settings.dateInputType !== undefined) setDateInputType(settings.dateInputType);
-          if(settings.eventDate !== undefined) setEventDate(settings.eventDate);
-          if(settings.manualDateStr !== undefined) setManualDateStr(settings.manualDateStr);
-          if(settings.isPeriodBold !== undefined) setIsPeriodBold(settings.isPeriodBold);
-          if(settings.periodSpacing !== undefined) setPeriodSpacing(settings.periodSpacing);
-          if(settings.textStrokeEnabled !== undefined) setTextStrokeEnabled(settings.textStrokeEnabled);
-          if(settings.textStrokeColor !== undefined) setTextStrokeColor(settings.textStrokeColor);
-          if(settings.textStrokeWidth !== undefined) setTextStrokeWidth(settings.textStrokeWidth);
-          if(settings.shadowEnabled !== undefined) setShadowEnabled(settings.shadowEnabled);
-          if(settings.shadowColor !== undefined) setShadowColor(settings.shadowColor);
-          if(settings.shadowOpacity !== undefined) setShadowOpacity(settings.shadowOpacity);
-          if(settings.shadowDistance !== undefined) setShadowDistance(settings.shadowDistance);
-          if(settings.shadowBlur !== undefined) setShadowBlur(settings.shadowBlur);
-          if(settings.shadowAngle !== undefined) setShadowAngle(settings.shadowAngle);
-          if(settings.showImage !== undefined) setShowImage(settings.showImage);
-          if(settings.showText !== undefined) setShowText(settings.showText);
-          if(settings.showFrame !== undefined) setShowFrame(settings.showFrame);
-          
-          if(settings.showLogo !== undefined) setShowLogo(settings.showLogo);
-          if(settings.showTitle !== undefined) setShowTitle(settings.showTitle);
-          if(settings.showPeriod !== undefined) setShowPeriod(settings.showPeriod);
+          applySettingsObject(settings);
           
           setRestoreCodeInput('');
-          setTimeout(() => { setRenderTick(t => t + 1); }, 50);
-          showToast('デザインを復元しました', 'success');
+          showToast('デザインを復元しました（画像は別途設定が必要です）', 'success');
         } catch(e) {
           showToast("無効な復元コードです。正しいコードを入力してください。", 'error');
         }
@@ -664,7 +737,7 @@
             ctx.font = `${periodWeight} 48px "Roboto"`; const w1 = ctx.measureText(dateMatch[1]).width;
             periodContentW = showPeriodLabel ? Math.max(w3 + 8 + w2 + 8 + w1, labelW) :  Math.max(w3 + 12 + w2 + 12 + w1, labelW);
           } else {
-            ctx.font = `${periodWeight} 48px "Roboto", "LINE Seed JP"`; periodContentW = Math.max(ctx.measureText(periodStr).width, labelW + 5);
+            ctx.font = `${periodWeight} 42px "Roboto", "LINE Seed JP"`; periodContentW = Math.max(ctx.measureText(periodStr).width, labelW + 5);
           }
           ctx.letterSpacing = '0px';
 
@@ -672,7 +745,7 @@
           if (dateMatch) {
             periodBgW = showPeriodLabel ?  periodContentW + 36 : periodContentW + 26 ;
           } else {
-            periodBgW = showPeriodLabel ?  periodContentW + 16 : periodContentW + 16 ;
+            periodBgW = showPeriodLabel ?  periodContentW + 72 : periodContentW + 62 ;
           }
           
           let periodH = 0;
@@ -1000,7 +1073,6 @@
                       旧バージョン（Ver.1）との変更点
                     </h4>
                     <ul className="mb-3 space-y-1 list-disc pl-4 text-xs">
-                      <li><strong>高解像度（2倍サイズ）での画像保存に対応しました。</strong>解像度は「設定」タブから変更できます。</li>
                       <li>和文フォントを「Noto Sans JP」から「LINE Seed JP」に変更しました。</li>
                       <li>お題とタグの文字数カウント上限を変更しました。（お題：10文字まで、タグ：13文字まで）</li>
                       <li>旧バージョンの復元コードを使用した際、文字位置が若干ずれる場合があります。あらかじめご了承ください。</li>
@@ -1461,35 +1533,63 @@
                   {activeTab === 'restore' && (
                     <div className={`py-5 ${textSizeClass}`}>
                       <p className={`leading-relaxed text-sm mb-6 ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
-                        現在のデザイン設定をコードとして保存したり、以前のコードを読み込んでデザインを復元することができます。（※画像データは含まれません）
+                        現在のデザインや画像をすべて含むデータとして保存し、後から完全に復元することができます。
                       </p>
 
-                      <section className="mb-6">
-                        <h4 className="font-bold border-l-4 border-[#1a73e8] pl-2 mb-3">デザインを保存</h4>
-                        <div className="flex gap-2">
-                          <input type="text" readOnly value={currentDesignCode} className={`flex-1 p-2 text-xs font-mono border rounded outline-none ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-gray-400' : 'bg-gray-50 border-gray-200 text-gray-500'}`} onClick={(e)=>e.target.select()} />
-                          <button onClick={() => copyToClipboard(currentDesignCode)} className="bg-[#1a73e8] hover:bg-blue-700 text-white px-4 py-2 rounded text-xs font-bold transition-colors shadow-sm whitespace-nowrap flex items-center gap-1">
-                            <span className="material-symbols-outlined text-[14px]">content_copy</span>コピー
+                      <section className="mb-8">
+                        <h4 className="font-bold border-l-4 border-[#1a73e8] pl-2 mb-3">デザインデータ（画像を含む）</h4>
+                        <div className="flex flex-col gap-3">
+                          <button onClick={handleDownloadJSON} className="w-full py-3 bg-[#1a73e8] hover:bg-blue-700 text-white font-bold rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2">
+                            <span className="material-symbols-outlined text-[18px]">download</span>デザインデータを保存 (.json)
                           </button>
+                          <div className="relative">
+                            <input type="file" accept=".json" onChange={handleUploadJSON} ref={jsonFileInputRef} className="hidden" />
+                            <button onClick={() => jsonFileInputRef.current.click()} className={`w-full py-3 font-bold rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2 border ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-600 text-gray-300 hover:bg-gray-700' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
+                              <span className="material-symbols-outlined text-[18px]">upload</span>保存したデータを復元
+                            </button>
+                          </div>
                         </div>
                       </section>
 
                       <section className={`pt-6 border-t ${generalSettings.colorMode === 'dark' ? 'border-gray-700' : 'border-gray-200'}`}>
-                        <h4 className="font-bold border-l-4 border-gray-400 pl-2 mb-3">デザインを復元</h4>
-                        <div className="flex flex-col gap-3">
-                          <div className="flex gap-2">
-                            <input type="text" placeholder="復元コードをペースト..." value={restoreCodeInput} onChange={handleRestoreInputChange} className={`flex-1 p-2 text-xs font-mono border rounded outline-none focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8] ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-white' : 'bg-white border-gray-300'}`} />
-                            <button onClick={handlePasteClick} className={`px-4 py-2 rounded text-xs font-bold transition-colors shadow-sm whitespace-nowrap border flex items-center gap-1 ${generalSettings.colorMode === 'dark' ? 'bg-gray-700 border-gray-600 text-white hover:bg-gray-600' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
-                              <span className="material-symbols-outlined text-[14px]">content_paste</span>ペースト
-                            </button>
-                          </div>
-                          {restoreValidation === 'valid' && <div className="text-green-600 text-xs font-bold flex items-center gap-1"><span className="material-symbols-outlined text-[14px]">check_circle</span>有効なコードです</div>}
-                          {restoreValidation === 'invalid' && <div className="text-red-400 text-xs font-bold flex items-center gap-1"><span className="material-symbols-outlined text-[14px]">error</span>無効なコードです</div>}
-                          
-                          <button onClick={applyDesignCode} disabled={restoreValidation !== 'valid'} className="mt-2 w-full py-3 bg-[#1a73e8] hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-bold rounded-lg shadow-sm transition-colors">
-                            反映する
+                        <div className="flex justify-between items-center mb-3">
+                          <h4 className="font-bold border-l-4 border-gray-400 pl-2 text-sm text-gray-500">テキストコードで復元 (画像なし)</h4>
+                          <button onClick={() => setShowTextRestore(!showTextRestore)} className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-400">
+                            <span className="material-symbols-outlined block">{showTextRestore ? 'expand_less' : 'expand_more'}</span>
                           </button>
                         </div>
+                        
+                        {showTextRestore && (
+                          <div className="space-y-6 animate-in slide-in-from-top-2 fade-in duration-200">
+                            <div className="space-y-2">
+                              <span className="text-xs font-bold text-gray-500">コードを保存</span>
+                              <div className="flex gap-2">
+                                <input type="text" readOnly value={currentDesignCode} className={`flex-1 p-2 text-xs font-mono border rounded outline-none ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-gray-400' : 'bg-gray-50 border-gray-200 text-gray-500'}`} onClick={(e)=>e.target.select()} />
+                                <button onClick={() => copyToClipboard(currentDesignCode)} className={`px-4 py-2 rounded text-xs font-bold transition-colors shadow-sm whitespace-nowrap border flex items-center gap-1 ${generalSettings.colorMode === 'dark' ? 'bg-gray-700 border-gray-600 text-white hover:bg-gray-600' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
+                                  <span className="material-symbols-outlined text-[14px]">content_copy</span>コピー
+                                </button>
+                              </div>
+                            </div>
+                            
+                            <div className="space-y-2">
+                               <span className="text-xs font-bold text-gray-500">コードから復元</span>
+                               <div className="flex flex-col gap-3">
+                                <div className="flex gap-2">
+                                  <input type="text" placeholder="復元コードをペースト..." value={restoreCodeInput} onChange={handleRestoreInputChange} className={`flex-1 p-2 text-xs font-mono border rounded outline-none focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8] ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-white' : 'bg-white border-gray-300'}`} />
+                                  <button onClick={handlePasteClick} className={`px-4 py-2 rounded text-xs font-bold transition-colors shadow-sm whitespace-nowrap border flex items-center gap-1 ${generalSettings.colorMode === 'dark' ? 'bg-gray-700 border-gray-600 text-white hover:bg-gray-600' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
+                                    <span className="material-symbols-outlined text-[14px]">content_paste</span>ペースト
+                                  </button>
+                                </div>
+                                {restoreValidation === 'valid' && <div className="text-green-600 text-xs font-bold flex items-center gap-1"><span className="material-symbols-outlined text-[14px]">check_circle</span>有効なコードです</div>}
+                                {restoreValidation === 'invalid' && <div className="text-red-400 text-xs font-bold flex items-center gap-1"><span className="material-symbols-outlined text-[14px]">error</span>無効なコードです</div>}
+                                
+                                <button onClick={applyDesignCode} disabled={restoreValidation !== 'valid'} className="w-full py-2 bg-gray-600 hover:bg-gray-700 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed text-white font-bold rounded shadow-sm transition-colors text-sm">
+                                  コードを反映する
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </section>
                     </div>
                   )}
