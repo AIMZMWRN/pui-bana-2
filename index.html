@@ -3,26 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ぷいバナ (pui-bana) | chichi-puiユーザー主催投稿企画専用バナーメーカー</title>
+  <title>ぷいバナ2 (pui-bana 2) | chichi-puiユーザー主催投稿企画専用バナーメーカー</title>
   
   <meta name="description" content="AIみずまわりん開発の非公式ツール。chichi-pui（ちちぷい）の投稿企画バナーを、画像1枚で長方形・正方形に自動生成。完全無料で誰でも手軽に高品質な告知画像を作成できます。">
   <meta name="keywords" content="chichi-pui,ちちぷい,投稿企画,バナー作成,AIイラスト,バナーメーカー">
   <meta name="author" content="AIみずまわりん">
 
-  <meta property="og:title" content="ぷいバナ (pui-bana) | 企画バナーを10秒で作成">
+  <meta property="og:title" content="ぷいバナ2 (pui-bana 2) | 企画バナーを作成">
   <meta property="og:description" content="chichi-puiの投稿企画に必要なバナーを画像1枚で自動生成。AIみずまわりんによる非公式・完全無料の支援ツール。">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://aimzmwrn.github.io/pui-bana/">
-  <meta property="og:image" content="https://aimzmwrn.github.io/pui-bana/ogp.png">
-  <meta property="og:site_name" content="ぷいバナ (pui-bana)">
+  <meta property="og:url" content="https://aimzmwrn.github.io/pui-bana-2/">
+  <meta property="og:image" content="https://aimzmwrn.github.io/pui-bana-2/ogp.png">
+  <meta property="og:site_name" content="ぷいバナ2 (pui-bana 2)">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AI_MZMWRN">
 
-  <link rel="icon" href="https://aimzmwrn.github.io/pui-bana/favicon.png" type="image/png">
-  <link rel="apple-touch-icon" href="https://aimzmwrn.github.io/pui-bana/apple-touch-icon.png">
+  <link rel="icon" href="./favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 
-  <!-- Tailwind CSS -->
+  <!-- Google Fonts & Material Symbols (Tailwindより前に読み込む) -->
+  <link id="google-fonts" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&family=Roboto:wght@400;500;700;800;900&family=Roboto+Mono:wght@400;500;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS (v3 Play CDN) -->
   <script src="https://cdn.tailwindcss.com"></script>
   
   <!-- React & ReactDOM -->
@@ -35,6 +38,12 @@
   <style>
     .hide-scrollbar::-webkit-scrollbar { display: none; }
     .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    body, button, input, select, textarea, div, span, p {
+      font-family: 'Roboto', 'LINE Seed JP', sans-serif;
+    }
+    .font-mono {
+      font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+    }
   </style>
 </head>
 <body>
@@ -44,25 +53,7 @@
     const { useState, useEffect, useRef } = React;
 
     const addExternalResources = () => {
-      if (!document.getElementById('google-fonts')) {
-        const link = document.createElement('link');
-        link.id = 'google-fonts';
-        link.href = 'https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&family=Roboto:wght@400;500;700;800;900&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,100..400,0,0&display=swap';
-        link.rel = 'stylesheet';
-        document.head.appendChild(link);
-
-        const style = document.createElement('style');
-        style.id = 'custom-ui-font';
-        style.innerHTML = `
-          body, button, input, select, textarea, div, span, p {
-            font-family: 'Roboto', 'LINE Seed JP', sans-serif;
-          }
-          .font-mono {
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
-          }
-        `;
-        document.head.appendChild(style);
-      }
+      // head内で直接読み込むように変更したため処理不要
     };
 
     const PRIMARY_COLOR = '#1a73e8';
@@ -83,7 +74,7 @@
     const ToggleSwitch = ({ checked, onChange }) => (
       <label className="relative inline-flex items-center cursor-pointer shrink-0">
         <input type="checkbox" className="sr-only peer" checked={checked} onChange={e => onChange(e.target.checked)} />
-        <div className="w-10 h-[22px] bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1a73e8]"></div>
+        <div className="w-10 h-[22px] bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[3px] after:left-[5px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1a73e8]"></div>
       </label>
     );
 
@@ -228,7 +219,25 @@
       const dragStartRef = useRef(null);
 
       const [generalSettings, setGeneralSettings] = useState({ uiSize: 'normal', colorMode: 'system', exportScale: 1 });
-      
+      const [systemIsDark, setSystemIsDark] = useState(() => 
+        window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)').matches : false
+      );
+
+      useEffect(() => {
+        if (!window.matchMedia) return;
+        const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        const handleChange = (e) => setSystemIsDark(e.matches);
+        if (mediaQuery.addEventListener) {
+          mediaQuery.addEventListener('change', handleChange);
+          return () => mediaQuery.removeEventListener('change', handleChange);
+        } else {
+          mediaQuery.addListener(handleChange);
+          return () => mediaQuery.removeListener(handleChange);
+        }
+      }, []);
+
+      const rawColorMode = generalSettings.colorMode;
+      const effectiveColorMode = rawColorMode === 'system' ? (systemIsDark ? 'dark' : 'light') : rawColorMode;
       const [isImageMenuOpen, setIsImageMenuOpen] = useState(false);
       const [isHelpOpen, setIsHelpOpen] = useState(false);
       
@@ -366,7 +375,7 @@
           reader.onload = (e) => {
             const img = new Image();
             img.onload = () => {
-              const MAX_SIZE = 2000;
+              const MAX_SIZE = 3000;
               let w = img.width, h = img.height;
               
               if (w > MAX_SIZE || h > MAX_SIZE) {
@@ -1009,14 +1018,14 @@
       const currentImgForMode = activeBanner === 'rect' ? imgRect : imgSquare;
 
       return (
-        <div className={`flex flex-col h-screen overflow-hidden font-sans ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 text-gray-100' : 'bg-white text-gray-800'}`}>
+        <div className={`flex flex-col h-screen overflow-hidden font-sans ${effectiveColorMode === 'dark' ? 'bg-gray-800 text-gray-100' : 'bg-white text-gray-800'}`}>
           
           {/* カスタム通知（トースト） */}
           {toast.show && (
             <div className={`fixed top-4 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-lg shadow-lg font-bold text-sm flex items-center gap-2 transition-all ${
               toast.type === 'error' ? 'bg-red-400 text-white' : 
               toast.type === 'success' ? 'bg-[#1a73e8] text-white' : 
-              generalSettings.colorMode === 'dark' ? 'bg-gray-700 text-white' : 'bg-gray-800 text-white'
+              effectiveColorMode === 'dark' ? 'bg-gray-700 text-white' : 'bg-gray-800 text-white'
             }`}>
               <span className="material-symbols-outlined text-lg">
                 {toast.type === 'error' ? 'error' : toast.type === 'success' ? 'check_circle' : 'info'}
@@ -1028,16 +1037,16 @@
           {/* 確認モーダル */}
           {confirmDialog.show && (
             <div className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4">
-               <div className={`rounded-lg shadow-xl w-full max-w-sm flex flex-col relative overflow-hidden ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border border-gray-700' : 'bg-white'}`}>
-                 <div className={`p-6 space-y-4 ${textSizeClass}`}>
+               <div className={`rounded-lg shadow-xl w-full max-w-sm flex flex-col relative overflow-hidden ${effectiveColorMode === 'dark' ? 'bg-gray-800 border border-gray-700' : 'bg-white'}`}>
+                 <div className={`p-4 space-y-4 ${textSizeClass}`}>
                     <div className="flex items-center gap-3">
                       <span className="material-symbols-outlined text-yellow-400 text-3xl">warning</span>
-                      <h3 className={`font-bold text-lg ${generalSettings.colorMode === 'dark' ? 'text-white' : 'text-gray-800'}`}>確認</h3>
+                      <h3 className={`font-bold text-lg ${effectiveColorMode === 'dark' ? 'text-white' : 'text-gray-800'}`}>確認</h3>
                     </div>
-                    <p className={`whitespace-pre-wrap leading-relaxed ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>{confirmDialog.message}</p>
+                    <p className={`whitespace-pre-wrap leading-relaxed ${effectiveColorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>{confirmDialog.message}</p>
                  </div>
-                 <div className={`p-4 border-t shrink-0 flex gap-3 ${generalSettings.colorMode === 'dark' ? 'border-gray-700 bg-gray-800' : 'border-gray-100 bg-white'}`}>
-                   <button onClick={confirmDialog.onCancel} className={`flex-1 py-2.5 font-bold rounded-lg shadow-sm transition-colors ${generalSettings.colorMode === 'dark' ? 'bg-gray-700 hover:bg-gray-600 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'}`}>
+                 <div className={`p-4 border-t shrink-0 flex gap-3 ${effectiveColorMode === 'dark' ? 'border-gray-700 bg-gray-800' : 'border-gray-100 bg-white'}`}>
+                   <button onClick={confirmDialog.onCancel} className={`flex-1 py-2.5 font-bold rounded-lg shadow-sm transition-colors ${effectiveColorMode === 'dark' ? 'bg-gray-700 hover:bg-gray-600 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'}`}>
                      キャンセル
                    </button>
                    <button onClick={confirmDialog.onConfirm} className="flex-1 py-2.5 bg-[#1a73e8] hover:bg-blue-700 text-white font-bold rounded-lg shadow-sm transition-colors">
@@ -1051,114 +1060,133 @@
           {/* 使い方モーダル */}
           {isHelpOpen && (
             <div className="fixed inset-0 bg-black/60 z-[50] flex items-center justify-center p-4">
-              <div className={`rounded-lg shadow-xl w-full max-w-md max-h-[90vh] flex flex-col relative overflow-hidden ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border border-gray-700' : 'bg-white'}`}>
-                <div className={`flex justify-between items-center p-4 border-b shrink-0 ${generalSettings.colorMode === 'dark' ? 'border-gray-700 bg-gray-900/50' : 'border-gray-100 bg-gray-50/80'}`}>
+              <div className={`rounded-lg shadow-xl w-full max-w-md max-h-[80vh] flex flex-col relative overflow-hidden ${effectiveColorMode === 'dark' ? 'bg-gray-800 border border-gray-700' : 'bg-white'}`}>
+                <div className={`flex justify-between items-center p-3 border-b shrink-0 ${effectiveColorMode === 'dark' ? 'border-gray-700 bg-gray-900/50' : 'border-gray-100 bg-gray-50/80'}`}>
                   <h3 className="text-lg font-bold flex items-center gap-2">
                     <span className="material-symbols-outlined text-[#1a73e8]">help</span>使い方ガイド
                   </h3>
                 </div>
 
-                <div className={`overflow-y-auto p-6 space-y-6 ${textSizeClass}`}>
+                <div className={`overflow-y-auto p-4 space-y-6 ${textSizeClass}`}>
                   <section>
                     <h4 className="font-bold border-l-4 border-[#1a73e8] pl-2 mb-2">ぷいバナ（pui-bana）について</h4>
-                    <p className={`leading-relaxed ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : ''}`}>
+                    <p className={`leading-relaxed ${effectiveColorMode === 'dark' ? 'text-gray-300' : ''}`}>
                       chichi-puiの「ユーザー主催投稿企画」専用のバナー画像を、スマホやPCのブラウザ上で簡単に作成・ダウンロードできる非公式の支援ツールです。
                     </p>
                   </section>
                   
 
-                  <section className={`p-4 rounded-lg border ${generalSettings.colorMode === 'dark' ? 'bg-red-900/20 border-red-800' : 'bg-red-50 border-red-100'}`}>
-                    <h4 className="font-bold text-red-500 mb-2 flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-base">release_alert</span>
+                  <section className={`p-4 rounded-lg border ${effectiveColorMode === 'dark' ? 'bg-red-900/20 border-red-800' : 'bg-red-50 border-red-100'}`}>
+                    <h4 className={`font-bold mb-2 flex items-center gap-1.5 ${effectiveColorMode === 'dark' ? 'text-red-400' : 'text-red-500'}`}>
+                      <span className="material-symbols-outlined text-xl">release_alert</span>
                       旧バージョン（Ver.1）との変更点
                     </h4>
-                    <ul className="mb-3 space-y-1 list-disc pl-4 text-xs">
+                    <ul className={`mb-3 space-y-1 list-disc pl-4 ${effectiveColorMode === 'dark' ? 'text-gray-300' : ''}`}>
                       <li>和文フォントを「Noto Sans JP」から「LINE Seed JP」に変更しました。</li>
                       <li>お題とタグの文字数カウント上限を変更しました。（お題：10文字まで、タグ：13文字まで）</li>
+                      <li>設定で、画像出力サイズを「原寸」と「2倍 （高画質）」から選べるようになりました。</li>
+                      <li>システムのダークモードに対応しました。カラーモードは設定から変更することができます。</li>
                       <li>旧バージョンの復元コードを使用した際、文字位置が若干ずれる場合があります。あらかじめご了承ください。</li>
                     </ul>
-                    <a href="/pui-bana/" target="_blank" rel="noopener noreferrer" className="block text-center bg-red-500 text-white font-bold py-2.5 rounded hover:bg-red-600 transition-colors shadow-sm text-xs">
+                    <a href="/pui-bana/" target="_blank" rel="noopener noreferrer" className="block text-center bg-red-500 text-white font-bold py-2.5 rounded hover:bg-red-600 transition-colors shadow-sm">
                       旧バージョンはこちら<span className="material-symbols-outlined text-[14px] align-middle ml-1">open_in_new</span>
                     </a>
                   </section>
 
                   <section>
                     <h4 className="font-bold border-l-4 border-[#1a73e8] pl-2 mb-2">主な操作方法</h4>
-                    <ul className="space-y-3 pl-1">
+                    <ul className={`space-y-3 pl-1 ${effectiveColorMode === 'dark' ? 'text-gray-300' : ''}`}>
                       <li className="flex gap-2">
-                        <span className="material-symbols-outlined text-gray-400 text-base shrink-0 mt-0.5">image</span>
+                        <span className="material-symbols-outlined text-gray-400 text-xl leading-none shrink-0 mt-0.5">image</span>
                         <div>
-                          <strong className="block">画像のアップロード</strong>
+                          <strong className="block text-base">画像のアップロード</strong>
                           長方形・正方形で個別に画像をアップロードできます。プレビュー部分をドラッグするとトリミング位置を調整できます。
                         </div>
                       </li>
                       <li className="flex gap-2">
-                        <span className="material-symbols-outlined text-gray-400 text-base shrink-0 mt-0.5">title</span>
+                        <span className="material-symbols-outlined text-gray-400 text-xl leading-none shrink-0 mt-0.5">title</span>
                         <div>
-                          <strong className="block">各種文字の入力</strong>
+                          <strong className="block text-base">各種文字の入力</strong>
                           「テキスト」タブから、企画タイトルや開催期間などを入力・微調整できます。
                         </div>
                       </li>
                       <li className="flex gap-2">
-                        <span className="material-symbols-outlined text-gray-400 text-base shrink-0 mt-0.5">palette</span>
+                        <span className="material-symbols-outlined text-gray-400 text-xl leading-none shrink-0 mt-0.5">palette</span>
                         <div>
-                          <strong className="block">カラーの調整</strong>
+                          <strong className="block text-base">カラーの調整</strong>
                           「カラー＆枠線」タブから、枠線の色やグラデーション、文字のフチ・影などを細かく設定できます。
                         </div>
                       </li>
                       <li className="flex gap-2">
-                        <span className="material-symbols-outlined text-gray-400 text-base shrink-0 mt-0.5">download</span>
+                        <span className="material-symbols-outlined text-gray-400 text-xl leading-none shrink-0 mt-0.5">download</span>
                         <div>
-                          <strong className="block">画像の保存</strong>
+                          <strong className="block text-base">画像の保存</strong>
                           プレビュー画像を<strong>長押し（PCは右クリック）</strong>するか、右上の「保存」ボタンからダウンロードできます。
                         </div>
                       </li>
                       <li className="flex gap-2">
-                        <span className="material-symbols-outlined text-gray-400 text-base shrink-0 mt-0.5">security</span>
+                        <span className="material-symbols-outlined text-gray-400 text-xl leading-none shrink-0 mt-0.5">security</span>
                         <div>
-                          <strong className="block">プライバシーについて</strong>
+                          <strong className="block text-base">プライバシーについて</strong>
                           画像の合成処理はすべてお使いの端末（ブラウザ）内で行われます。外部サーバーに画像が送信されることは一切ありません。
                         </div>
                       </li>
                     </ul>
                   </section>
 
-                  <section className={`p-4 rounded-lg border ${generalSettings.colorMode === 'dark' ? 'bg-blue-900/20 border-blue-800' : 'bg-blue-50 border-blue-100'}`}>
+                  <section className={`p-4 rounded-lg border ${effectiveColorMode === 'dark' ? 'bg-blue-900/20 border-blue-800' : 'bg-blue-50 border-blue-100'}`}>
                     <h4 className="font-bold text-[#1a73e8] mb-2 flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-base">campaign</span>
+                      <span className="material-symbols-outlined text-xl">campaign</span>
                       企画開催の申請フォーム
                     </h4>
-                    <p className={`mb-3 text-xs ${generalSettings.colorMode === 'dark' ? 'text-blue-300' : 'text-blue-800'}`}>バナーができたら、chichi-puiの専用フォームから企画を申請してみましょう。</p>
-                    <a href="https://www.chichi-pui.com/events/user-events/entry/" target="_blank" rel="noopener noreferrer" className="block text-center bg-[#1a73e8] text-white font-bold py-2.5 rounded hover:bg-blue-700 transition-colors shadow-sm text-xs">
+                    <p className={`mb-3 ${effectiveColorMode === 'dark' ? 'text-blue-300' : 'text-blue-800'}`}>バナーができたら、chichi-puiの専用フォームから企画を申請してみましょう。</p>
+                    <a href="https://www.chichi-pui.com/events/user-events/entry/" target="_blank" rel="noopener noreferrer" className="block text-center bg-[#1a73e8] text-white font-bold py-2.5 rounded hover:bg-blue-700 transition-colors shadow-sm">
                       申請フォームを開く<span className="material-symbols-outlined text-[14px] align-middle ml-1">open_in_new</span>
                     </a>
                   </section>
-
-                  <section className={`p-4 rounded-lg border ${generalSettings.colorMode === 'dark' ? 'bg-gray-700/50 border-gray-600' : 'bg-gray-50 border-gray-100'}`}>
-                    <h4 className="font-bold mb-2 flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-gray-400 text-base">person</span>
-                      作者プロフィール
+                  <section className={`p-4 rounded-lg border ${effectiveColorMode === 'dark' ? 'bg-red-900/20 border-red-800' : 'bg-red-50 border-red-100'}`}>
+                    <h4 className={`font-bold mb-2 flex items-center gap-1.5 ${effectiveColorMode === 'dark' ? 'text-red-400' : 'text-red-500'}`}>
+                      <span className="material-symbols-outlined text-xl">warning</span>
+                      重要なお知らせ
                     </h4>
-                    <p className={`mb-3 text-xs ${generalSettings.colorMode === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>開発: AIみずまわりん</p>
-                    <a href="https://www.chichi-pui.com/users/AI_MZMWRN/" target="_blank" rel="noopener noreferrer" className={`block text-center border font-bold py-2.5 rounded transition-colors shadow-sm text-xs ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-600 text-gray-300 hover:bg-gray-700' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'}`}>
-                      chichi-pui ユーザーページ<span className="material-symbols-outlined text-[14px] align-middle ml-1">open_in_new</span>
-                    </a>
+                    <p className={`${effectiveColorMode === 'dark' ? 'text-gray-300' : 'text-gray-800'}`}>
+                    <strong className={`${effectiveColorMode === 'dark' ? 'text-red-400' : 'text-red-500'}`}>本アプリは非公式ツールであり、chichi-pui運営元とは一切関係ありません。</strong><br/>本アプリの不具合や使い方に関するお問い合わせを、公式運営元へ行うことはお控えください。</p>
+                  </section>
+                  <section className={`p-4 rounded-lg border ${effectiveColorMode === 'dark' ? 'bg-gray-700/50 border-gray-600' : 'bg-gray-50 border-gray-100'}`}>
+                    <h4 className="font-bold mb-2 flex items-center gap-1.5">
+                      <span className="material-symbols-outlined text-gray-400 text-xl">person</span>
+                      開発者・お問い合わせ先
+                    </h4>
+                    <p className={`mb-3 ${effectiveColorMode === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}><strong>本アプリのお問い合わせは、開発者のAIみずまわりんまでお願いします。</strong><br/>不具合の報告や機能のご要望などがございましたら、以下のリンクよりお気軽にご連絡ください。<br/>ただし、全ての問い合わせに対応できない場合や、返信が遅れる場合もございますので、あらかじめご了承ください。</p>
+                    <div className={`w-20 h-20 bg-gray-200 rounded-full mx-auto mb-2 border-4 shadow-md flex items-center justify-center overflow-hidden ${effectiveColorMode === 'dark' ? 'border-gray-800' : 'border-white'}`}>
+                        <img src="profile-icon.png" alt="AIみずまわりん" className="w-full h-full object-cover" onError={(e) => { e.target.onerror = null; e.target.src = 'https://placehold.co/100x100?text=Icon'; }} />
+                    </div>
+                    <p className={`mb-3 font-bold text-base text-center ${effectiveColorMode === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>AIみずまわりん</p>
+                    <div className="flex gap-3">
+                        <a href="https://www.chichi-pui.com/users/AI_MZMWRN/" target="_blank" rel="noopener noreferrer" className="flex-1 flex justify-center items-center gap-0.5 py-2.5 bg-[#fbff00] hover:bg-yellow-300 border border-yellow-200 text-black shadow-sm rounded font-bold transition-colors" >
+                            chichi-pui<span className="material-symbols-outlined text-[14px] align-middle ml-1">open_in_new</span>
+                        </a>
+                        <a href="https://x.com/AI_MZMWRN/" target="_blank" rel="noopener noreferrer" className={`flex-1 flex justify-center items-center gap-0.5 py-2.5 shadow-sm rounded font-bold transition-colors ${effectiveColorMode === 'dark' ? 'bg-gray-100 hover:bg-gray-300 text-black' : 'bg-gray-700 hover:bg-gray-900 text-white' }`}>
+                            X<span className="text-xs">(旧Twitter)</span><span className="material-symbols-outlined text-[14px] align-middle ml-1">open_in_new</span>
+                        </a>
+                    </div>
                   </section>
 
                   <section>
-                    <h4 className="font-bold text-red-400 border-l-4 border-red-400 pl-2 mb-2 flex items-center gap-1.5">
+                    <h4 className={`font-bold border-l-4 pl-2 mb-2 flex items-center gap-1.5 ${effectiveColorMode === 'dark' ? 'text-red-400 border-red-400' : 'text-red-500 border-red-500'}`}>
                       注意事項
                     </h4>
-                    <ul className="space-y-1 pl-4 list-disc text-xs">
+                    <ul className={`space-y-1 list-disc pl-4 ${effectiveColorMode === 'dark' ? 'text-gray-300' : ''}`}>
                       <li>このアプリではモザイク加工ができません。事前にモザイク加工した画像をアップロードしてください。</li>
                       <li>ブラウザでこのページを<strong>更新・再読み込みすると編集中のデータはすべて削除</strong>されます。デザインを保存したい場合は「デザイン復元」機能をご利用ください。</li>
                       <li>もし画像を長押し保存した後、「長方形・正方形切り替えスイッチ」などが動作しなくなった場合は、<strong>画面の何もない場所（余白）を一度タップ</strong>するか、ページを少しスクロールしてみてください。</li>
                     </ul>
                   </section>
 
-                  <section className={`text-xs pt-4 border-t space-y-2 ${generalSettings.colorMode === 'dark' ? 'text-gray-400 border-gray-700' : 'text-gray-400 border-gray-100'}`}>
+                  <section className={`pt-4 border-t space-y-2 ${effectiveColorMode === 'dark' ? 'text-gray-300 border-gray-700' : 'text-gray-700 border-gray-300'}`}>
                     <p><strong>免責事項</strong></p>
-                    <ul className="space-y-1 list-disc pl-4">
+                    
+                    <ul className={`space-y-1 list-disc pl-4 ${effectiveColorMode === 'dark' ? 'text-gray-300' : ''}`}>
                       <li>このアプリは「AIみずまわりん」がGeminiを併用して開発した非公式ツールであり、chichi-pui運営とは一切関係ありません。</li>
                       <li>このアプリによって生じたトラブルについては一切の責任を負いかねます。</li>
                       <li>このアプリは予告なく仕様を変更、あるいは公開を停止する場合がございます。</li>
@@ -1167,8 +1195,8 @@
 
                 </div>
                 
-                <div className={`p-4 border-t shrink-0 ${generalSettings.colorMode === 'dark' ? 'border-gray-700 bg-gray-800' : 'border-gray-100 bg-white'}`}>
-                  <button onClick={() => setIsHelpOpen(false)} className={`w-full py-3 font-bold rounded-lg shadow-sm transition-colors ${generalSettings.colorMode === 'dark' ? 'bg-gray-700 hover:bg-gray-600 text-white' : 'bg-gray-800 hover:bg-gray-700 text-white'}`}>
+                <div className={`p-4 border-t shrink-0 ${effectiveColorMode === 'dark' ? 'border-gray-700 bg-gray-800' : 'border-gray-100 bg-white'}`}>
+                  <button onClick={() => setIsHelpOpen(false)} className={`w-full py-3 font-bold rounded-lg shadow-sm transition-colors ${effectiveColorMode === 'dark' ? 'bg-gray-700 hover:bg-gray-600 text-white' : 'bg-gray-800 hover:bg-gray-700 text-white'}`}>
                     閉じる
                   </button>
                 </div>
@@ -1188,15 +1216,15 @@
             <span style={{ fontFamily: '"Roboto"', fontWeight: 900 }}>A</span>
           </div>
 
-          <header className={`flex justify-between items-center px-4 py-2 border-b z-20 shrink-0 h-14 shadow-sm ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-800' : 'bg-white border-gray-200'}`}>
+          <header className={`flex justify-between items-center px-4 py-2 border-b z-20 shrink-0 h-14 shadow-sm ${effectiveColorMode === 'dark' ? 'bg-gray-800 border-gray-800' : 'bg-white border-gray-200'}`}>
             <div className="flex items-center gap-2">
-              <span className={`text-[10px] font-bold ${generalSettings.colorMode === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>プレビュー</span>
+              <span className={`text-[10px] font-bold ${effectiveColorMode === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>プレビュー</span>
               <ToggleSwitch checked={isPreviewVisible} onChange={setIsPreviewVisible} />
             </div> 
             
-            <div className={`flex rounded-md overflow-hidden p-[2px] ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border border-gray-700' : 'bg-gray-100 border border-gray-200 shadow-inner'}`}>
-              <button onClick={() => handleBannerSwitch('rect')} className={`px-4 py-1.5 text-xs font-bold rounded transition-all ${activeBanner === 'rect' ? 'bg-white text-[#1a73e8] shadow-sm' : 'text-gray-400 hover:text-gray-700'}`}>長方形</button>
-              <button onClick={() => handleBannerSwitch('square')} className={`px-4 py-1.5 text-xs font-bold rounded transition-all ${activeBanner === 'square' ? 'bg-white text-[#1a73e8] shadow-sm' : 'text-gray-400 hover:text-gray-700'}`}>正方形</button>
+            <div className={`flex rounded-md overflow-hidden p-[2px] ${effectiveColorMode === 'dark' ? 'bg-gray-900 border border-gray-800 shadow-inner' : 'bg-gray-100 border border-gray-200 shadow-inner'}`}>
+              <button onClick={() => handleBannerSwitch('rect')} className={`px-4 py-1.5 text-xs font-bold rounded transition-all ${activeBanner === 'rect' ? (effectiveColorMode === 'dark' ? 'bg-[#1a73e8] text-white shadow-sm' : 'bg-white text-[#1a73e8] shadow-sm') : (effectiveColorMode === 'dark' ? 'bg-gray-900 text-gray-300' : 'text-gray-600 hover:text-gray-800')}`}>長方形</button>
+              <button onClick={() => handleBannerSwitch('square')} className={`px-4 py-1.5 text-xs font-bold rounded transition-all ${activeBanner === 'square' ? (effectiveColorMode === 'dark' ? 'bg-[#1a73e8] text-white shadow-sm' : 'bg-white text-[#1a73e8] shadow-sm') : (effectiveColorMode === 'dark' ? 'bg-gray-900 text-gray-300' : 'text-gray-600 hover:text-gray-800')}`}>正方形</button>
             </div>
 
             <div className="flex items-center gap-4">
@@ -1213,13 +1241,13 @@
             
             {/* プレビューパネル: アニメーション付きで開閉 */}
             <div 
-              className={`w-full shrink-0 z-10 overflow-hidden transition-all duration-300 ease-in-out ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-gray-100 border-gray-100 shadow-inner'} ${isPreviewVisible ? 'max-h-[1200px] opacity-100 md:w-1/2 border-b md:border-b-0 md:border-r' : 'max-h-0 opacity-0 md:w-0 border-transparent'}`}
+              className={`w-full shrink-0 z-10 overflow-hidden transition-all duration-300 ease-in-out ${effectiveColorMode === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-gray-100 border-gray-100 shadow-inner'} ${isPreviewVisible ? 'max-h-[1200px] opacity-100 md:w-1/2 border-b md:border-b-0 md:border-r' : 'max-h-0 opacity-0 md:w-0 border-transparent'}`}
               style={{ position: 'relative' }}
             >
               <div className="p-4 flex flex-col w-full md:w-[50vw]">
                 <canvas ref={canvasRef} className="hidden" />
                 
-                <div className={`relative w-full aspect-[1200/630] overflow-hidden shadow-sm rounded-sm mb-3 border ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-800' : 'bg-gray-300 border-gray-200'}`}>
+                <div className={`relative w-full aspect-[1200/630] overflow-hidden shadow-sm rounded-sm mb-3 border ${effectiveColorMode === 'dark' ? 'bg-gray-800 border-gray-800' : 'bg-gray-300 border-gray-200'}`}>
                   {!fontsLoaded ? (
                     <div className="flex items-center justify-center w-full h-full text-gray-400 font-bold flex-col gap-2">
                       <span className="material-symbols-outlined animate-spin text-[#1a73e8]">refresh</span>
@@ -1239,7 +1267,7 @@
                       onContextMenu={handleContextMenu}
                     />
                   ) : (
-                    <div className={`flex items-center justify-center w-full h-full font-bold ${generalSettings.colorMode === 'dark' ? 'text-gray-600' : 'text-gray-400'}`}>画像未選択</div>
+                    <div className={`flex items-center justify-center w-full h-full font-bold ${effectiveColorMode === 'dark' ? 'text-gray-600' : 'text-gray-400'}`}>画像未選択</div>
                   )}
                 </div>
 
@@ -1252,31 +1280,31 @@
                     <input type="file" accept="image/*" onChange={handleImageUpload} ref={fileInputRef} className="hidden" />
                     
                     {isImageMenuOpen && (
-                      <div className={`absolute left-0 w-max min-w-[11rem] rounded-md shadow-xl border z-50 overflow-hidden text-sm font-bold ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-gray-300' : 'bg-white border-gray-100 text-gray-700'}`} style={{ top: 'auto', bottom: '1px' }}>
-                        <button onClick={() => { setIsImageMenuOpen(false); fileInputRef.current.click(); }} className={`w-full text-left px-4 py-3 flex items-center gap-2 whitespace-nowrap border-b ${generalSettings.colorMode === 'dark' ? 'text-blue-400 hover:bg-gray-700 border-gray-700' : 'text-[#1a73e8] hover:bg-blue-50 border-gray-50'}`}><span className="material-symbols-outlined text-base">upload</span>新しくアップロード</button>
-                        <button onClick={copyFromOther} className={`w-full text-left px-4 py-3 flex items-center gap-2 whitespace-nowrap ${generalSettings.colorMode === 'dark' ? 'hover:bg-gray-700' : 'hover:bg-gray-50'}`}><span className="material-symbols-outlined text-base">content_copy</span>{activeBanner === 'rect' ? '正方形' : '長方形'}と同じにする</button>
+                      <div className={`absolute left-0 w-max min-w-[11rem] rounded-md shadow-xl border z-50 overflow-hidden text-sm font-bold ${effectiveColorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-gray-300' : 'bg-white border-gray-100 text-gray-700'}`} style={{ top: 'auto', bottom: '1px' }}>
+                        <button onClick={() => { setIsImageMenuOpen(false); fileInputRef.current.click(); }} className={`w-full text-left px-4 py-3 flex items-center gap-2 whitespace-nowrap border-b ${effectiveColorMode === 'dark' ? 'text-blue-400 hover:bg-gray-700 border-gray-700' : 'text-[#1a73e8] hover:bg-blue-50 border-gray-50'}`}><span className="material-symbols-outlined text-base">upload</span>新しくアップロード</button>
+                        <button onClick={copyFromOther} className={`w-full text-left px-4 py-3 flex items-center gap-2 whitespace-nowrap ${effectiveColorMode === 'dark' ? 'hover:bg-gray-700' : 'hover:bg-gray-50'}`}><span className="material-symbols-outlined text-base">content_copy</span>{activeBanner === 'rect' ? '正方形' : '長方形'}と同じにする</button>
                       </div>
                     )}
                   </div>
                   
                   {/* 結合されたセグメントコントロール風の表示切り替えボタン */}
-                  <div className={`flex rounded-md overflow-hidden border shadow-sm ${generalSettings.colorMode === 'dark' ? 'border-gray-600 bg-gray-800' : 'border-gray-300 bg-white'}`}>
+                  <div className={`flex rounded-md overflow-hidden border shadow-sm ${effectiveColorMode === 'dark' ? 'border-gray-600 bg-gray-800' : 'border-gray-300 bg-white'}`}>
                     <button 
                       onClick={() => setShowImage(!showImage)} 
                       disabled={!currentImgForMode}
-                      className={`px-3 py-1.5 flex items-center justify-center gap-1.5 text-xs transition-colors border-r ${!currentImgForMode ? 'opacity-40 cursor-not-allowed' : ''} ${showImage ? (generalSettings.colorMode === 'dark' ? 'bg-gray-700 text-white' : 'bg-gray-100 text-gray-800') : (generalSettings.colorMode === 'dark' ? 'bg-gray-800 text-gray-400 hover:bg-gray-700' : 'bg-white text-gray-400 hover:bg-gray-50')} ${generalSettings.colorMode === 'dark' ? 'border-gray-600' : 'border-gray-200'}`}>
+                      className={`px-3 py-1.5 flex items-center justify-center gap-1.5 text-xs transition-colors border-r ${!currentImgForMode ? 'opacity-40 cursor-not-allowed' : ''} ${showImage ? (effectiveColorMode === 'dark' ? 'bg-gray-700 text-white' : 'bg-gray-100 text-gray-800') : (effectiveColorMode === 'dark' ? 'bg-gray-800 text-gray-400 hover:bg-gray-700' : 'bg-white text-gray-400 hover:bg-gray-50')} ${effectiveColorMode === 'dark' ? 'border-gray-600' : 'border-gray-200'}`}>
                       <span className="material-symbols-outlined" style={{ fontSize: '18px', fontWeight: 300 }}>{showImage ? 'visibility' : 'visibility_off'}</span>
                       <span className="font-medium">画像</span>
                     </button>
                     <button 
                       onClick={() => setShowText(!showText)} 
-                      className={`px-3 py-1.5 flex items-center justify-center gap-1.5 text-xs transition-colors border-r ${showText ? (generalSettings.colorMode === 'dark' ? 'bg-gray-700 text-white' : 'bg-gray-100 text-gray-800') : (generalSettings.colorMode === 'dark' ? 'bg-gray-800 text-gray-400 hover:bg-gray-700' : 'bg-white text-gray-400 hover:bg-gray-50')} ${generalSettings.colorMode === 'dark' ? 'border-gray-600' : 'border-gray-200'}`}>
+                      className={`px-3 py-1.5 flex items-center justify-center gap-1.5 text-xs transition-colors border-r ${showText ? (effectiveColorMode === 'dark' ? 'bg-gray-700 text-white' : 'bg-gray-100 text-gray-800') : (effectiveColorMode === 'dark' ? 'bg-gray-800 text-gray-400 hover:bg-gray-700' : 'bg-white text-gray-400 hover:bg-gray-50')} ${effectiveColorMode === 'dark' ? 'border-gray-600' : 'border-gray-200'}`}>
                       <span className="material-symbols-outlined" style={{ fontSize: '18px', fontWeight: 300 }}>{showText ? 'visibility' : 'visibility_off'}</span>
                       <span className="font-medium">文字</span>
                     </button>
                     <button 
                       onClick={() => setShowFrame(!showFrame)} 
-                      className={`px-3 py-1.5 flex items-center justify-center gap-1.5 text-xs transition-colors ${showFrame ? (generalSettings.colorMode === 'dark' ? 'bg-gray-700 text-white' : 'bg-gray-100 text-gray-800') : (generalSettings.colorMode === 'dark' ? 'bg-gray-800 text-gray-400 hover:bg-gray-700' : 'bg-white text-gray-400 hover:bg-gray-50')}`}>
+                      className={`px-3 py-1.5 flex items-center justify-center gap-1.5 text-xs transition-colors ${showFrame ? (effectiveColorMode === 'dark' ? 'bg-gray-700 text-white' : 'bg-gray-100 text-gray-800') : (effectiveColorMode === 'dark' ? 'bg-gray-800 text-gray-400 hover:bg-gray-700' : 'bg-white text-gray-400 hover:bg-gray-50')}`}>
                       <span className="material-symbols-outlined" style={{ fontSize: '18px', fontWeight: 300 }}>{showFrame ? 'visibility' : 'visibility_off'}</span>
                       <span className="font-medium">枠線</span>
                     </button>
@@ -1286,18 +1314,18 @@
               </div>
             </div>
 
-            <div className={`flex-1 flex flex-col overflow-hidden ${generalSettings.colorMode === 'dark' ? 'bg-gray-900' : 'bg-white'}`}>
-              <div className={`flex border-b shrink-0 overflow-x-auto whitespace-nowrap hide-scrollbar ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-800' : 'bg-white border-gray-100'}`}>
-                <button onClick={() => setActiveTab('text')} className={`px-4 py-3 font-bold flex justify-center items-center gap-1.5 transition-colors border-b-2 ${textSizeClass} ${activeTab === 'text' ? (generalSettings.colorMode === 'dark' ? 'text-blue-400 border-blue-400 bg-blue-900/20' : 'text-[#1a73e8] border-[#1a73e8] bg-blue-50/30') : 'text-gray-400 border-transparent hover:bg-gray-50'}`}>
+            <div className={`flex-1 flex flex-col overflow-hidden ${effectiveColorMode === 'dark' ? 'bg-gray-900' : 'bg-white'}`}>
+              <div className={`flex border-b shrink-0 overflow-x-auto whitespace-nowrap hide-scrollbar ${effectiveColorMode === 'dark' ? 'bg-gray-800 border-gray-800' : 'bg-white border-gray-100'}`}>
+                <button onClick={() => setActiveTab('text')} className={`px-4 py-3 font-bold flex justify-center items-center gap-1.5 transition-colors border-b-2 ${textSizeClass} ${activeTab === 'text' ? (effectiveColorMode === 'dark' ? 'text-blue-400 border-blue-400 bg-blue-900/20' : 'text-[#1a73e8] border-[#1a73e8] bg-blue-50/30') : (effectiveColorMode === 'dark' ? 'text-gray-400 hover:bg-blue-900/20 border-transparent' : 'text-gray-600 border-transparent hover:bg-gray-50')}`}>
                   <span className="material-symbols-outlined text-base">title</span>テキスト
                 </button>
-                <button onClick={() => setActiveTab('color')} className={`px-4 py-3 font-bold flex justify-center items-center gap-1.5 transition-colors border-b-2 ${textSizeClass} ${activeTab === 'color' ? (generalSettings.colorMode === 'dark' ? 'text-blue-400 border-blue-400 bg-blue-900/20' : 'text-[#1a73e8] border-[#1a73e8] bg-blue-50/30') : 'text-gray-400 border-transparent hover:bg-gray-50'}`}>
+                <button onClick={() => setActiveTab('color')} className={`px-4 py-3 font-bold flex justify-center items-center gap-1.5 transition-colors border-b-2 ${textSizeClass} ${activeTab === 'color' ? (effectiveColorMode === 'dark' ? 'text-blue-400 border-blue-400 bg-blue-900/20' : 'text-[#1a73e8] border-[#1a73e8] bg-blue-50/30') : (effectiveColorMode === 'dark' ? 'text-gray-400 hover:bg-blue-900/20 border-transparent' : 'text-gray-600 border-transparent hover:bg-gray-50')}`}>
                   <span className="material-symbols-outlined text-base">palette</span>カラー&枠線
                 </button>
-                <button onClick={() => setActiveTab('settings')} className={`px-4 py-3 font-bold flex justify-center items-center gap-1.5 transition-colors border-b-2 ${textSizeClass} ${activeTab === 'settings' ? (generalSettings.colorMode === 'dark' ? 'text-blue-400 border-blue-400 bg-blue-900/20' : 'text-[#1a73e8] border-[#1a73e8] bg-blue-50/30') : 'text-gray-400 border-transparent hover:bg-gray-50'}`}>
+                <button onClick={() => setActiveTab('settings')} className={`px-4 py-3 font-bold flex justify-center items-center gap-1.5 transition-colors border-b-2 ${textSizeClass} ${activeTab === 'settings' ? (effectiveColorMode === 'dark' ? 'text-blue-400 border-blue-400 bg-blue-900/20' : 'text-[#1a73e8] border-[#1a73e8] bg-blue-50/30') : (effectiveColorMode === 'dark' ? 'text-gray-400 hover:bg-blue-900/20 border-transparent' : 'text-gray-600 border-transparent hover:bg-gray-50')}`}>
                   <span className="material-symbols-outlined text-base">settings</span>設定
                 </button>
-                <button onClick={handleTabRestoreClick} className={`px-4 py-3 font-bold flex justify-center items-center gap-1.5 transition-colors border-b-2 ${textSizeClass} ${activeTab === 'restore' ? (generalSettings.colorMode === 'dark' ? 'text-blue-400 border-blue-400 bg-blue-900/20' : 'text-[#1a73e8] border-[#1a73e8] bg-blue-50/30') : 'text-gray-400 border-transparent hover:bg-gray-50'}`}>
+                <button onClick={handleTabRestoreClick} className={`px-4 py-3 font-bold flex justify-center items-center gap-1.5 transition-colors border-b-2 ${textSizeClass} ${activeTab === 'restore' ? (effectiveColorMode === 'dark' ? 'text-blue-400 border-blue-400 bg-blue-900/20' : 'text-[#1a73e8] border-[#1a73e8] bg-blue-50/30') : (effectiveColorMode === 'dark' ? 'text-gray-400 hover:bg-blue-900/20 border-transparent' : 'text-gray-600 border-transparent hover:bg-gray-50')}`}>
                   <span className="material-symbols-outlined text-base">settings_backup_restore</span>デザイン復元
                 </button>
               </div>
@@ -1307,7 +1335,7 @@
 
                   {activeTab === 'text' && (
                     <>
-                      <div className={`py-5 border-b ${generalSettings.colorMode === 'dark' ? 'border-gray-800' : 'border-gray-200'}`}>
+                      <div className={`py-5 border-b ${effectiveColorMode === 'dark' ? 'border-gray-800' : 'border-gray-200'}`}>
                         <div className="flex justify-between items-center mb-2">
                           <span className={`font-bold flex items-center gap-1.5 ${textTitleClass}`}>
                             <span className="material-symbols-outlined text-lg text-gray-500">edit_document</span>左上ロゴ
@@ -1323,19 +1351,19 @@
                             </div>
                             {customLogoMode && (
                               <div className="space-y-2 mt-2">
-                                <textarea value={logoText} onChange={e => setLogoText(e.target.value)} rows={2} placeholder="改行で2行まで" className={`w-full p-2 border outline-none rounded focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8] transition-colors ${textSizeClass} ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 focus:bg-white border-gray-300'}`} />
+                                <textarea value={logoText} onChange={e => setLogoText(e.target.value)} rows={2} placeholder="改行で2行まで" className={`w-full p-2 border outline-none rounded focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8] transition-colors ${textSizeClass} ${effectiveColorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 focus:bg-white border-gray-300'}`} />
                                 <div className="flex gap-2">
-                                  <button onClick={() => setLogoAlign('left')} className={`flex-1 py-1.5 text-xs rounded transition-colors ${logoAlign==='left' ? 'bg-gray-700 font-bold text-white shadow-inner' : (generalSettings.colorMode === 'dark' ? 'bg-gray-800 border border-gray-700 text-gray-400 hover:bg-gray-700' : 'bg-white border border-gray-200 text-gray-400 hover:bg-gray-50')}`}>左揃え</button>
-                                  <button onClick={() => setLogoAlign('center')} className={`flex-1 py-1.5 text-xs rounded transition-colors ${logoAlign==='center' ? 'bg-gray-700 font-bold text-white shadow-inner' : (generalSettings.colorMode === 'dark' ? 'bg-gray-800 border border-gray-700 text-gray-400 hover:bg-gray-700' : 'bg-white border border-gray-200 text-gray-400 hover:bg-gray-50')}`}>中央揃え</button>
+                                  <button onClick={() => setLogoAlign('left')} className={`flex-1 py-1.5 text-xs rounded transition-colors ${logoAlign==='left' ? 'bg-gray-700 font-bold text-white shadow-inner' : (effectiveColorMode === 'dark' ? 'bg-gray-800 border border-gray-700 text-gray-400 hover:bg-gray-700' : 'bg-white border border-gray-200 text-gray-400 hover:bg-gray-50')}`}>左揃え</button>
+                                  <button onClick={() => setLogoAlign('center')} className={`flex-1 py-1.5 text-xs rounded transition-colors ${logoAlign==='center' ? 'bg-gray-700 font-bold text-white shadow-inner' : (effectiveColorMode === 'dark' ? 'bg-gray-800 border border-gray-700 text-gray-400 hover:bg-gray-700' : 'bg-white border border-gray-200 text-gray-400 hover:bg-gray-50')}`}>中央揃え</button>
                                 </div>
-                                <CustomSlider label="文字間隔" value={logoSpacing} onChange={setLogoSpacing} colorMode={generalSettings.colorMode} />
+                                <CustomSlider label="文字間隔" value={logoSpacing} onChange={setLogoSpacing} colorMode={effectiveColorMode} />
                               </div>
                             )}
                           </>
                         )}
                       </div>
 
-                      <div className={`py-5 border-b ${generalSettings.colorMode === 'dark' ? 'border-gray-800' : 'border-gray-200'}`}>
+                      <div className={`py-5 border-b ${effectiveColorMode === 'dark' ? 'border-gray-800' : 'border-gray-200'}`}>
                         <div className="flex justify-between items-center mb-2">
                           <span className={`font-bold flex items-center gap-1.5 ${textTitleClass}`}>
                             <span className="material-symbols-outlined text-lg text-gray-500">tag</span>お題・タグ名
@@ -1350,7 +1378,7 @@
                             </div>
                             <div className="relative mb-3">
                               {hasHashtag && (
-                                <span className={`absolute left-3 top-1/2 -translate-y-1/2 font-bold pointer-events-none ${generalSettings.uiSize === 'large' ? 'text-xl' : 'text-lg'} ${generalSettings.colorMode === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+                                <span className={`absolute left-3 top-1/2 -translate-y-1/2 font-bold pointer-events-none ${generalSettings.uiSize === 'large' ? 'text-xl' : 'text-lg'} ${effectiveColorMode === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
                                   #
                                 </span>
                               )}
@@ -1359,18 +1387,18 @@
                                 value={titleText} 
                                 onChange={e => setTitleText(e.target.value)} 
                                 placeholder="投稿企画のタイトル" 
-                                className={`w-full py-2.5 pr-10 font-bold border outline-none focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8] transition-colors rounded ${hasHashtag ? 'pl-8' : 'pl-3'} ${generalSettings.uiSize === 'large' ? 'text-xl' : 'text-lg'} ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 focus:bg-white border-gray-300'}`} 
+                                className={`w-full py-2.5 pr-10 font-bold border outline-none focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8] transition-colors rounded ${hasHashtag ? 'pl-8' : 'pl-3'} ${generalSettings.uiSize === 'large' ? 'text-xl' : 'text-lg'} ${effectiveColorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 focus:bg-white border-gray-300'}`} 
                               />
                               <span className={`absolute right-3 top-1/2 -translate-y-1/2 font-bold text-sm pointer-events-none ${titleText.length === 0 ? 'text-gray-400' : hasHashtag ? titleText.length <= 13 ? 'text-[#1a73e8]' : 'text-red-500' :  titleText.length <= 10 ? 'text-[#1a73e8]' : 'text-red-500'}`}>
                                 {titleText.length}
                               </span>
                             </div>
-                            <CustomSlider label="文字間隔" value={titleSpacing} onChange={setTitleSpacing} colorMode={generalSettings.colorMode} />
+                            <CustomSlider label="文字間隔" value={titleSpacing} onChange={setTitleSpacing} colorMode={effectiveColorMode} />
                           </>
                         )}
                       </div>
 
-                      <div className={`py-5 border-b ${generalSettings.colorMode === 'dark' ? 'border-gray-800' : 'border-gray-200'}`}>
+                      <div className={`py-5 border-b ${effectiveColorMode === 'dark' ? 'border-gray-800' : 'border-gray-200'}`}>
                         <div className="flex justify-between items-center mb-2">
                           <span className={`font-bold flex items-center gap-1.5 ${textTitleClass}`}>
                             <span className="material-symbols-outlined text-lg text-gray-500">calendar_month</span>締切日
@@ -1383,19 +1411,19 @@
                               <label className="flex items-center gap-1 text-xs cursor-pointer font-bold text-gray-500"><input type="checkbox" checked={showPeriodLabel} onChange={e => setShowPeriodLabel(e.target.checked)} className="accent-[#1a73e8] w-4 h-4" />装飾文字</label>
                               <label className="flex items-center gap-1 text-xs cursor-pointer font-bold text-gray-500"><input type="checkbox" checked={isPeriodBold} onChange={e => setIsPeriodBold(e.target.checked)} className="accent-[#1a73e8] w-4 h-4" />太字</label>
                             </div>
-                            <div className={`flex gap-4 mb-3 p-2.5 rounded border w-full box-border ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-gray-50 border-gray-100'}`}>
-                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${textSizeClass} ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}><input type="radio" checked={dateInputType==='eventDate'} onChange={()=>handleDateTypeChange('eventDate')} className="accent-[#1a73e8] w-4 h-4" />開催日から指定</label>
-                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${textSizeClass} ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}><input type="radio" checked={dateInputType==='manual'} onChange={()=>handleDateTypeChange('manual')} className="accent-[#1a73e8] w-4 h-4" />自由入力</label>
+                            <div className={`flex gap-4 mb-3 p-2.5 rounded border w-full box-border ${effectiveColorMode === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-gray-50 border-gray-100'}`}>
+                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${textSizeClass} ${effectiveColorMode === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}><input type="radio" checked={dateInputType==='eventDate'} onChange={()=>handleDateTypeChange('eventDate')} className="accent-[#1a73e8] w-4 h-4" />開催日から指定</label>
+                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${textSizeClass} ${effectiveColorMode === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}><input type="radio" checked={dateInputType==='manual'} onChange={()=>handleDateTypeChange('manual')} className="accent-[#1a73e8] w-4 h-4" />自由入力</label>
                             </div>
                             {dateInputType === 'eventDate' ? (
                               <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center w-full box-border">
-                                <input type="date" value={eventDate} min={getTodayStr()} onChange={e => setEventDate(e.target.value)} className={`p-2.5 border outline-none w-full sm:flex-1 rounded focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8] box-border appearance-none ${textSizeClass} ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 focus:bg-white border-gray-300'}`} />
-                                <span className={`font-bold border px-3 py-2.5 rounded shadow-sm w-full sm:w-auto box-border block text-center sm:text-left ${textSizeClass} ${generalSettings.colorMode === 'dark' ? 'bg-blue-900/30 border-blue-800 text-blue-300' : 'bg-blue-50 border-blue-200 text-blue-700'}`}>出力: {currentCalculatedDate}</span>
+                                <input type="date" value={eventDate} min={getTodayStr()} onChange={e => setEventDate(e.target.value)} className={`p-2.5 border outline-none w-full sm:flex-1 rounded focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8] box-border appearance-none ${textSizeClass} ${effectiveColorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 focus:bg-white border-gray-300'}`} />
+                                <span className={`font-bold border px-3 py-2.5 rounded shadow-sm w-full sm:w-auto box-border block text-center sm:text-left ${textSizeClass} ${effectiveColorMode === 'dark' ? 'bg-blue-900/30 border-blue-800 text-blue-300' : 'bg-blue-50 border-blue-200 text-blue-700'}`}>出力: {currentCalculatedDate}</span>
                               </div>
                             ) : (
-                              <input type="text" value={manualDateStr} onChange={e => setManualDateStr(e.target.value)} className={`w-full p-2.5 border outline-none focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8] rounded box-border block ${textSizeClass} ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 focus:bg-white border-gray-300'}`} />
+                              <input type="text" value={manualDateStr} onChange={e => setManualDateStr(e.target.value)} className={`w-full p-2.5 border outline-none focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8] rounded box-border block ${textSizeClass} ${effectiveColorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 focus:bg-white border-gray-300'}`} />
                             )}
-                            <CustomSlider label="文字間隔" value={periodSpacing} onChange={setPeriodSpacing} colorMode={generalSettings.colorMode} />
+                            <CustomSlider label="文字間隔" value={periodSpacing} onChange={setPeriodSpacing} colorMode={effectiveColorMode} />
                           </>
                         )}
                       </div>
@@ -1404,7 +1432,7 @@
 
                   {activeTab === 'color' && (
                     <>
-                      <div className={`py-5 border-b ${generalSettings.colorMode === 'dark' ? 'border-gray-800' : 'border-gray-200'}`}>
+                      <div className={`py-5 border-b ${effectiveColorMode === 'dark' ? 'border-gray-800' : 'border-gray-200'}`}>
                         <div className="flex gap-4 mb-4">
                           <span className={`font-bold flex items-center gap-1.5 ${textTitleClass}`}><span className="material-symbols-outlined text-lg text-gray-500">border_outer</span>枠線設定</span>
                           <label className="flex items-center gap-1.5 text-sm cursor-pointer font-bold text-gray-400 ml-auto"><input type="radio" checked={bgStyle==='solid'} onChange={()=>setBgStyle('solid')} className="accent-[#1a73e8] w-4 h-4" />単色</label>
@@ -1413,51 +1441,51 @@
 
                         {bgStyle === 'solid' ? (
                           <div className="flex items-center gap-2 mb-3">
-                            <ColorPickerWithInput value={themeColor} onChange={setThemeColor} colorMode={generalSettings.colorMode} />
-                            <div className={`w-[1px] h-6 mx-1 ${generalSettings.colorMode === 'dark' ? 'bg-gray-700' : 'bg-gray-300'}`}></div>
+                            <ColorPickerWithInput value={themeColor} onChange={setThemeColor} colorMode={effectiveColorMode} />
+                            <div className={`w-[1px] h-6 mx-1 ${effectiveColorMode === 'dark' ? 'bg-gray-700' : 'bg-gray-300'}`}></div>
                             <div className="flex flex-wrap gap-2 items-center">
-                              {SOLID_COLORS.map(c => <button key={c} onClick={() => setThemeColor(c)} className={`w-8 h-8 rounded border shadow-sm ${themeColor===c ? 'ring-2 ring-offset-2 ring-[#1a73e8] border-transparent' : (generalSettings.colorMode === 'dark' ? 'border-gray-600' : 'border-gray-200')}`} style={{backgroundColor: c}} />)}
+                              {SOLID_COLORS.map(c => <button key={c} onClick={() => setThemeColor(c)} className={`w-8 h-8 rounded border shadow-sm ${themeColor===c ? 'ring-2 ring-offset-2 ring-[#1a73e8] border-transparent' : (effectiveColorMode === 'dark' ? 'border-gray-600' : 'border-gray-200')}`} style={{backgroundColor: c}} />)}
                             </div>
                           </div>
                         ) : (
                           <div className="space-y-3">
-                            <div className={`flex flex-wrap items-center gap-1.5 p-2.5 rounded border ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-gray-50 border-gray-200'}`}>
+                            <div className={`flex flex-wrap items-center gap-1.5 p-2.5 rounded border ${effectiveColorMode === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-gray-50 border-gray-200'}`}>
                               <div className="flex flex-col gap-1">
                                 <span className="text-[10px] font-bold text-gray-500">開始色</span>
-                                <ColorPickerWithInput value={gradientColors[0]} onChange={c => setGradientColors([c, gradientColors[1]])} colorMode={generalSettings.colorMode} />
+                                <ColorPickerWithInput value={gradientColors[0]} onChange={c => setGradientColors([c, gradientColors[1]])} colorMode={effectiveColorMode} />
                               </div>
                               <span className="material-symbols-outlined text-gray-400 text-sm mt-4">arrow_forward</span>
                               <div className="flex flex-col gap-1">
                                 <span className="text-[10px] font-bold text-gray-500">終了色</span>
-                                <ColorPickerWithInput value={gradientColors[1]} onChange={c => setGradientColors([gradientColors[0], c])} colorMode={generalSettings.colorMode} />
+                                <ColorPickerWithInput value={gradientColors[1]} onChange={c => setGradientColors([gradientColors[0], c])} colorMode={effectiveColorMode} />
                               </div>
                             </div>
 
                             <div className="flex flex-wrap gap-2 items-center">
-                              {NEW_GRADIENTS_2.map((g, i) => <button key={i} onClick={() => setGradientColors(g)} className={`w-8 h-8 rounded border shadow-sm ${gradientColors[0]===g[0] && gradientColors[1]===g[1] ? 'ring-2 ring-offset-2 ring-[#1a73e8] border-transparent' : (generalSettings.colorMode === 'dark' ? 'border-gray-600' : 'border-gray-200')}`} style={{background: `linear-gradient(135deg, ${g[0]}, ${g[1]})`}} />)}
+                              {NEW_GRADIENTS_2.map((g, i) => <button key={i} onClick={() => setGradientColors(g)} className={`w-8 h-8 rounded border shadow-sm ${gradientColors[0]===g[0] && gradientColors[1]===g[1] ? 'ring-2 ring-offset-2 ring-[#1a73e8] border-transparent' : (effectiveColorMode === 'dark' ? 'border-gray-600' : 'border-gray-200')}`} style={{background: `linear-gradient(135deg, ${g[0]}, ${g[1]})`}} />)}
                             </div>
                             
-                            <CustomSlider label="角度" value={gradientAngle} onChange={setGradientAngle} min={0} max={360} step={1} unit="°" colorMode={generalSettings.colorMode} />
+                            <CustomSlider label="角度" value={gradientAngle} onChange={setGradientAngle} min={0} max={360} step={1} unit="°" colorMode={effectiveColorMode} />
                           </div>
                         )}
-                        <div className={`mt-4 pt-4 border-t ${generalSettings.colorMode === 'dark' ? 'border-gray-800' : 'border-gray-100'}`}>
-                          <CustomSlider label="不透明度" value={frameOpacity} onChange={setFrameOpacity} min={0} max={100} step={1} unit="%" colorMode={generalSettings.colorMode} />
+                        <div className={`mt-4 pt-4 border-t ${effectiveColorMode === 'dark' ? 'border-gray-800' : 'border-gray-100'}`}>
+                          <CustomSlider label="不透明度" value={frameOpacity} onChange={setFrameOpacity} min={0} max={100} step={1} unit="%" colorMode={effectiveColorMode} />
                         </div>
                       </div>
 
-                      <div className={`py-5 border-b ${generalSettings.colorMode === 'dark' ? 'border-gray-800' : 'border-gray-200'}`}>
+                      <div className={`py-5 border-b ${effectiveColorMode === 'dark' ? 'border-gray-800' : 'border-gray-200'}`}>
                         <div className="flex items-center justify-between mb-3">
                           <span className={`font-bold flex items-center gap-1.5 ${textTitleClass}`}><span className="material-symbols-outlined text-lg text-gray-500">format_color_text</span>基本の文字色</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <ColorPickerWithInput value={textColor} onChange={setTextColor} colorMode={generalSettings.colorMode} />
-                          <div className={`w-[1px] h-6 mx-1 ${generalSettings.colorMode === 'dark' ? 'bg-gray-700' : 'bg-gray-300'}`}></div>
-                          <button onClick={() => setTextColor('#ffffff')} className={`w-8 h-8 rounded border shadow-sm ${textColor==='#ffffff' ? 'ring-2 ring-offset-2 ring-[#1a73e8] border-transparent' : (generalSettings.colorMode === 'dark' ? 'border-gray-600' : 'border-gray-200')}`} style={{backgroundColor: '#ffffff'}}></button>
-                          <button onClick={() => setTextColor('#000000')} className={`w-8 h-8 rounded border shadow-sm ${textColor==='#000000' ? 'ring-2 ring-offset-2 ring-[#1a73e8] border-transparent' : (generalSettings.colorMode === 'dark' ? 'border-gray-600' : 'border-gray-200')}`} style={{backgroundColor: '#000000'}}></button>
+                          <ColorPickerWithInput value={textColor} onChange={setTextColor} colorMode={effectiveColorMode} />
+                          <div className={`w-[1px] h-6 mx-1 ${effectiveColorMode === 'dark' ? 'bg-gray-700' : 'bg-gray-300'}`}></div>
+                          <button onClick={() => setTextColor('#ffffff')} className={`w-8 h-8 rounded border shadow-sm ${textColor==='#ffffff' ? 'ring-2 ring-offset-2 ring-[#1a73e8] border-transparent' : (effectiveColorMode === 'dark' ? 'border-gray-600' : 'border-gray-200')}`} style={{backgroundColor: '#ffffff'}}></button>
+                          <button onClick={() => setTextColor('#000000')} className={`w-8 h-8 rounded border shadow-sm ${textColor==='#000000' ? 'ring-2 ring-offset-2 ring-[#1a73e8] border-transparent' : (effectiveColorMode === 'dark' ? 'border-gray-600' : 'border-gray-200')}`} style={{backgroundColor: '#000000'}}></button>
                         </div>
                       </div>
 
-                      <div className={`py-5 border-b ${generalSettings.colorMode === 'dark' ? 'border-gray-800' : 'border-gray-200'}`}>
+                      <div className={`py-5 border-b ${effectiveColorMode === 'dark' ? 'border-gray-800' : 'border-gray-200'}`}>
                         <div className="flex justify-between items-center mb-2">
                           <span className={`font-bold flex items-center gap-1.5 ${textTitleClass}`}><span className="material-symbols-outlined text-lg text-gray-500">border_color</span>文字のフチ線</span>
                           <ToggleSwitch checked={textStrokeEnabled} onChange={setTextStrokeEnabled} />
@@ -1466,9 +1494,9 @@
                           <div className="mt-3">
                             <div className="flex items-center gap-3 mb-2">
                               <span className="text-xs font-bold text-gray-500">フチの色</span>
-                              <ColorPickerWithInput value={textStrokeColor} onChange={setTextStrokeColor} colorMode={generalSettings.colorMode} />
+                              <ColorPickerWithInput value={textStrokeColor} onChange={setTextStrokeColor} colorMode={effectiveColorMode} />
                             </div>
-                            <CustomSlider label="太さ" value={textStrokeWidth} onChange={setTextStrokeWidth} min={0} max={10} step={0.1} unit="px" colorMode={generalSettings.colorMode} />
+                            <CustomSlider label="太さ" value={textStrokeWidth} onChange={setTextStrokeWidth} min={0} max={10} step={0.1} unit="px" colorMode={effectiveColorMode} />
                           </div>
                         )}
                       </div>
@@ -1482,12 +1510,12 @@
                           <div className="mt-3">
                             <div className="flex items-center gap-3 mb-2">
                               <span className="text-xs font-bold text-gray-500">影の色</span>
-                              <ColorPickerWithInput value={shadowColor} onChange={setShadowColor} colorMode={generalSettings.colorMode} />
+                              <ColorPickerWithInput value={shadowColor} onChange={setShadowColor} colorMode={effectiveColorMode} />
                             </div>
-                            <CustomSlider label="不透明度" value={shadowOpacity} onChange={setShadowOpacity} min={0} max={100} step={1} unit="%" colorMode={generalSettings.colorMode} />
-                            <CustomSlider label="距離" value={shadowDistance} onChange={setShadowDistance} min={0} max={20} step={1} unit="px" colorMode={generalSettings.colorMode} />
-                            <CustomSlider label="角度" value={shadowAngle} onChange={setShadowAngle} min={0} max={360} step={1} unit="°" colorMode={generalSettings.colorMode} />
-                            <CustomSlider label="ぼかし" value={shadowBlur} onChange={setShadowBlur} min={0} max={30} step={1} unit="px" colorMode={generalSettings.colorMode} />
+                            <CustomSlider label="不透明度" value={shadowOpacity} onChange={setShadowOpacity} min={0} max={100} step={1} unit="%" colorMode={effectiveColorMode} />
+                            <CustomSlider label="距離" value={shadowDistance} onChange={setShadowDistance} min={0} max={20} step={1} unit="px" colorMode={effectiveColorMode} />
+                            <CustomSlider label="角度" value={shadowAngle} onChange={setShadowAngle} min={0} max={360} step={1} unit="°" colorMode={effectiveColorMode} />
+                            <CustomSlider label="ぼかし" value={shadowBlur} onChange={setShadowBlur} min={0} max={30} step={1} unit="px" colorMode={effectiveColorMode} />
                           </div>
                         )}
                       </div>
@@ -1502,10 +1530,10 @@
                           <div>
                             <div className="font-bold mb-2 flex justify-between">画像出力サイズ<span className="text-[10px] text-gray-400 font-normal mt-1">保存画像の解像度</span></div>
                             <div className="flex gap-4">
-                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${effectiveColorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
                                 <input type="radio" checked={generalSettings.exportScale === 1} onChange={() => setGeneralSettings({...generalSettings, exportScale: 1})} className="accent-[#1a73e8] w-4 h-4" />原寸
                               </label>
-                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${effectiveColorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
                                 <input type="radio" checked={generalSettings.exportScale === 2} onChange={() => setGeneralSettings({...generalSettings, exportScale: 2})} className="accent-[#1a73e8] w-4 h-4" />2倍 (高画質)
                               </label>
                             </div>
@@ -1513,16 +1541,16 @@
                           <div>
                             <div className="font-bold mb-2 flex justify-between">UIの文字サイズ<span className="text-[10px] text-gray-400 font-normal mt-1">画面の文字の大きさ</span></div>
                             <div className="flex gap-4">
-                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}><input type="radio" checked={generalSettings.uiSize === 'normal'} onChange={() => setGeneralSettings({...generalSettings, uiSize: 'normal'})} className="accent-[#1a73e8] w-4 h-4" />標準</label>
-                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}><input type="radio" checked={generalSettings.uiSize === 'large'} onChange={() => setGeneralSettings({...generalSettings, uiSize: 'large'})} className="accent-[#1a73e8] w-4 h-4" />大</label>
+                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${effectiveColorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}><input type="radio" checked={generalSettings.uiSize === 'normal'} onChange={() => setGeneralSettings({...generalSettings, uiSize: 'normal'})} className="accent-[#1a73e8] w-4 h-4" />標準</label>
+                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${effectiveColorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}><input type="radio" checked={generalSettings.uiSize === 'large'} onChange={() => setGeneralSettings({...generalSettings, uiSize: 'large'})} className="accent-[#1a73e8] w-4 h-4" />大</label>
                             </div>
                           </div>
                           <div>
                             <div className="font-bold mb-2 flex justify-between">カラーモード<span className="text-[10px] text-gray-400 font-normal mt-1">画面の配色テーマ</span></div>
                             <div className="flex gap-4">
-                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}><input type="radio" checked={generalSettings.colorMode === 'system'} onChange={() => setGeneralSettings({...generalSettings, colorMode: 'system'})} className="accent-[#1a73e8] w-4 h-4" />システム</label>
-                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}><input type="radio" checked={generalSettings.colorMode === 'light'} onChange={() => setGeneralSettings({...generalSettings, colorMode: 'light'})} className="accent-[#1a73e8] w-4 h-4" />ライト</label>
-                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}><input type="radio" checked={generalSettings.colorMode === 'dark'} onChange={() => setGeneralSettings({...generalSettings, colorMode: 'dark'})} className="accent-[#1a73e8] w-4 h-4" />ダーク</label>
+                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${effectiveColorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}><input type="radio" checked={generalSettings.colorMode === 'system'} onChange={() => setGeneralSettings({...generalSettings, colorMode: 'system'})} className="accent-[#1a73e8] w-4 h-4" />システム</label>
+                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${effectiveColorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}><input type="radio" checked={generalSettings.colorMode === 'light'} onChange={() => setGeneralSettings({...generalSettings, colorMode: 'light'})} className="accent-[#1a73e8] w-4 h-4" />ライト</label>
+                              <label className={`flex items-center gap-1.5 cursor-pointer font-bold ${effectiveColorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}><input type="radio" checked={generalSettings.colorMode === 'dark'} onChange={() => setGeneralSettings({...generalSettings, colorMode: 'dark'})} className="accent-[#1a73e8] w-4 h-4" />ダーク</label>
                             </div>
                           </div>
                         </div>
@@ -1532,7 +1560,7 @@
 
                   {activeTab === 'restore' && (
                     <div className={`py-5 ${textSizeClass}`}>
-                      <p className={`leading-relaxed text-sm mb-6 ${generalSettings.colorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                      <p className={`leading-relaxed text-sm mb-6 ${effectiveColorMode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
                         現在のデザインや画像をすべて含むデータとして保存し、後から完全に復元することができます。
                       </p>
 
@@ -1544,14 +1572,14 @@
                           </button>
                           <div className="relative">
                             <input type="file" accept=".json" onChange={handleUploadJSON} ref={jsonFileInputRef} className="hidden" />
-                            <button onClick={() => jsonFileInputRef.current.click()} className={`w-full py-3 font-bold rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2 border ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-600 text-gray-300 hover:bg-gray-700' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
+                            <button onClick={() => jsonFileInputRef.current.click()} className={`w-full py-3 font-bold rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2 border ${effectiveColorMode === 'dark' ? 'bg-gray-800 border-gray-600 text-gray-300 hover:bg-gray-700' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
                               <span className="material-symbols-outlined text-[18px]">upload</span>保存したデータを復元
                             </button>
                           </div>
                         </div>
                       </section>
 
-                      <section className={`pt-6 border-t ${generalSettings.colorMode === 'dark' ? 'border-gray-700' : 'border-gray-200'}`}>
+                      <section className={`pt-6 border-t ${effectiveColorMode === 'dark' ? 'border-gray-700' : 'border-gray-200'}`}>
                         <div className="flex justify-between items-center mb-3">
                           <h4 className="font-bold border-l-4 border-gray-400 pl-2 text-sm text-gray-500">テキストコードで復元 (画像なし)</h4>
                           <button onClick={() => setShowTextRestore(!showTextRestore)} className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-400">
@@ -1564,8 +1592,8 @@
                             <div className="space-y-2">
                               <span className="text-xs font-bold text-gray-500">コードを保存</span>
                               <div className="flex gap-2">
-                                <input type="text" readOnly value={currentDesignCode} className={`flex-1 p-2 text-xs font-mono border rounded outline-none ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-gray-400' : 'bg-gray-50 border-gray-200 text-gray-500'}`} onClick={(e)=>e.target.select()} />
-                                <button onClick={() => copyToClipboard(currentDesignCode)} className={`px-4 py-2 rounded text-xs font-bold transition-colors shadow-sm whitespace-nowrap border flex items-center gap-1 ${generalSettings.colorMode === 'dark' ? 'bg-gray-700 border-gray-600 text-white hover:bg-gray-600' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
+                                <input type="text" readOnly value={currentDesignCode} className={`flex-1 p-2 text-xs font-mono border rounded outline-none ${effectiveColorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-gray-400' : 'bg-gray-50 border-gray-200 text-gray-500'}`} onClick={(e)=>e.target.select()} />
+                                <button onClick={() => copyToClipboard(currentDesignCode)} className={`px-4 py-2 rounded text-xs font-bold transition-colors shadow-sm whitespace-nowrap border flex items-center gap-1 ${effectiveColorMode === 'dark' ? 'bg-gray-700 border-gray-600 text-white hover:bg-gray-600' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
                                   <span className="material-symbols-outlined text-[14px]">content_copy</span>コピー
                                 </button>
                               </div>
@@ -1575,8 +1603,8 @@
                                <span className="text-xs font-bold text-gray-500">コードから復元</span>
                                <div className="flex flex-col gap-3">
                                 <div className="flex gap-2">
-                                  <input type="text" placeholder="復元コードをペースト..." value={restoreCodeInput} onChange={handleRestoreInputChange} className={`flex-1 p-2 text-xs font-mono border rounded outline-none focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8] ${generalSettings.colorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-white' : 'bg-white border-gray-300'}`} />
-                                  <button onClick={handlePasteClick} className={`px-4 py-2 rounded text-xs font-bold transition-colors shadow-sm whitespace-nowrap border flex items-center gap-1 ${generalSettings.colorMode === 'dark' ? 'bg-gray-700 border-gray-600 text-white hover:bg-gray-600' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
+                                  <input type="text" placeholder="復元コードをペースト..." value={restoreCodeInput} onChange={handleRestoreInputChange} className={`flex-1 p-2 text-xs font-mono border rounded outline-none focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8] ${effectiveColorMode === 'dark' ? 'bg-gray-800 border-gray-700 text-white' : 'bg-white border-gray-300'}`} />
+                                  <button onClick={handlePasteClick} className={`px-4 py-2 rounded text-xs font-bold transition-colors shadow-sm whitespace-nowrap border flex items-center gap-1 ${effectiveColorMode === 'dark' ? 'bg-gray-700 border-gray-600 text-white hover:bg-gray-600' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
                                     <span className="material-symbols-outlined text-[14px]">content_paste</span>ペースト
                                   </button>
                                 </div>
